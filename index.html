@@ -1742,7 +1742,8 @@ async function fetchPGE(lat, lon, rkm) {
 function mergeSites(list) {
   const kept = [];
   for (const s of list) {
-    const twin = kept.find(k => k.kind === s.kind && distKm(k.lat, k.lon, s.lat, s.lon) < 0.25);
+    // deux fiches FFVL distinctes ne sont jamais fusionnées (ex. Bisanne Sud et Bisanne Nord-Ouest, à 235 m)
+    const twin = kept.find(k => k.kind === s.kind && !(k.ffvl && s.ffvl) && distKm(k.lat, k.lon, s.lat, s.lon) < 0.25);
     if (twin) { if (!twin.ffvl) s.ori.forEach(o => { if (!twin.ori.includes(o)) twin.ori.push(o); }); if (twin.alt == null) twin.alt = s.alt;
       if (/^(Décollage|Atterrissage)$/.test(twin.name) && !/^(Décollage|Atterrissage)$/.test(s.name)) twin.name = s.name; twin.src2 = s.src; twin.url2 = s.url; }
     else kept.push({ ...s });
