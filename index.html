@@ -602,11 +602,6 @@ footer{padding:4px 2px 0}
         <div class="row" id="tutA"></div>
         <div class="tut-nav"><button class="ghost" id="tutP" type="button">← Précédent</button><button id="tutNx" type="button">Suivant →</button></div>
       </section>
-      <section class="panel" aria-labelledby="cur-h">
-        <h2 id="cur-h">Au curseur</h2>
-        <dl class="kv" id="readout" style="margin-top:8px"></dl>
-      </section>
-
       <section class="panel ctrl" aria-labelledby="par-h">
         <h2 id="par-h">Particule</h2>
         <div class="field"><label for="ptype">Origine</label>
@@ -624,6 +619,11 @@ footer{padding:4px 2px 0}
           <div class="field"><label for="rDT">Chauffe de la pente (°C)</label><input id="rDT" type="number" step="0.5" min="-2" max="12"></div></div>
         <p class="msg" id="rNote" hidden></p>
         <p class="note">Les curseurs modifient la particule et le plafond, pas le profil. En montagne, sous une inversion de vallée, cochez la comparaison relief : un second plafond est calculé depuis la pente (air libre + chauffe du rocher, souvent +2 à +4 °C) et l'application indique lequel retenir.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="cur-h">
+        <h2 id="cur-h">Au curseur</h2>
+        <dl class="kv" id="readout" style="margin-top:8px"></dl>
       </section>
 
       <section class="panel" aria-labelledby="ana-h">
