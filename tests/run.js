@@ -1,0 +1,190 @@
+// Tests de Parameteo : node tests/run.js
+// Charge index.html avec des réponses réseau simulées (tests/mock.js), vérifie les fonctions clés et l'interface,
+// et range des captures dans tests/out/. Code de sortie 1 si un test échoue.
+const fs = require("fs");
+const path = require("path");
+const { execSync } = require("child_process");
+const { chromium } = require("playwright");
+const { install } = require("./mock");
+
+const ROOT = path.join(__dirname, ".."), OUT = path.join(__dirname, "out"), CACHE = path.join(__dirname, ".cache");
+fs.mkdirSync(OUT, { recursive: true });
+
+// Copie de l'application avec un accès de test aux fonctions internes (le fichier publié n'est pas modifié)
+const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf"];
+function buildApp() {
+  let s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const end = s.lastIndexOf("})();", s.lastIndexOf("</script>"));
+  if (end < 0) throw new Error("fin du script principal introuvable");
+  s = s.slice(0, end) + `window.__T = { ${EXPOSE.join(", ")} };\n` + s.slice(end);
+  const f = path.join(OUT, "app.html"); fs.writeFileSync(f, s); return "file://" + f;
+}
+
+// Leaflet en local (cdnjs n'est pas toujours joignable depuis l'environnement de test)
+function leafletDir() {
+  const dir = path.join(CACHE, "leaflet");
+  if (fs.existsSync(path.join(dir, "leaflet.js"))) return dir;
+  try {
+    fs.mkdirSync(CACHE, { recursive: true });
+    const tgz = execSync("npm pack leaflet@1.9.4 --silent", { cwd: CACHE }).toString().trim().split("\n").pop();
+    execSync(`tar -xzf ${tgz} package/dist`, { cwd: CACHE });
+    fs.renameSync(path.join(CACHE, "package", "dist"), dir); fs.rmSync(path.join(CACHE, "package"), { recursive: true, force: true }); fs.rmSync(path.join(CACHE, tgz));
+    return dir;
+  } catch (e) { console.warn("Leaflet indisponible, tests de carte ignorés :", e.message); return null; }
+}
+
+const results = [];
+async function test(name, fn) {
+  try { await fn(); results.push([true, name]); console.log("  ok  ", name); }
+  catch (e) { results.push([false, name, e]); console.log("  ÉCHEC", name, "\n       ", e.message.split("\n")[0]); }
+}
+const assert = (c, m) => { if (!c) throw new Error(m); };
+
+async function openPage(browser, url, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: 900 }, colorScheme: opts.scheme || "light", deviceScaleFactor: 1 });
+  const page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const calls = await install(page, { leafletDir: opts.leaflet });
+  await page.goto(url + (opts.hash || "#voler"));
+  await page.waitForTimeout(600);
+  return { ctx, page, errors, calls };
+}
+
+async function search(page) {
+  await page.evaluate(() => { document.getElementById("lat").value = "45.72"; document.getElementById("lon").value = "6.50"; document.getElementById("radius").value = "10"; });
+  await page.click("#spotsBtn");
+  await page.waitForFunction(() => document.querySelectorAll("#spotTbl tbody tr[data-row]").length > 0, null, { timeout: 30000 });
+  await page.waitForFunction(() => !document.getElementById("spotsBtn").disabled, null, { timeout: 30000 });
+}
+
+(async () => {
+  const url = buildApp(), leaflet = leafletDir(), browser = await chromium.launch();
+  console.log("Parameteo : tests");
+
+  for (const [scheme, width] of [["light", 1280], ["dark", 1280], ["light", 400]]) {
+    await test(`chargement sans erreur (${scheme}, ${width} px)`, async () => {
+      const { ctx, page, errors } = await openPage(browser, url, { scheme, width, leaflet });
+      for (const tab of ["#situation", "#voler"]) { await page.evaluate(h => { location.hash = h; }, tab); await page.waitForTimeout(300); }
+      if (width <= 400) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert(over <= 1, `défilement horizontal de ${over} px`); }
+      assert(!errors.length, "erreurs : " + errors.join(" | "));
+      await ctx.close();
+    });
+  }
+
+  const { ctx, page, errors, calls } = await openPage(browser, url, { leaflet });
+
+  await test("note déco : couleur du vent selon l'axe et la force", async () => {
+    const out = await page.evaluate(() => {
+      const { scoreSpot } = window.__T;
+      const mk = (ori, dir, kmh, gust) => scoreSpot({ id: "x", name: "x", lat: 45.7, lon: 6.5, alt: 1500, ori },
+        { wind: { dir, spd: kmh / 1.852 }, gust: gust / 1.852, rain: 0, spread: 8, low: 0, lowEff: 0, ceilZ: 2400, ceil0Z: 2500, exc: 2, wmax: 10, sun: null, z: 1500, top: null,
+          a: { lfcI: null, cape: 0, cin: 0, cumulus: false }, diag: null, gap: 0 }, null);
+      return [mk([180], 185, 12, 25).wc, mk([180], 270, 18, 30).wc, mk([180], 0, 22, 50).wc];
+    });
+    assert(JSON.stringify(out) === '["good","warn","bad"]', "obtenu " + JSON.stringify(out));
+  });
+
+  await test("cisaillement signalé sans changer la note thermique", async () => {
+    const out = await page.evaluate(() => {
+      const { scoreSpot, RULES } = window.__T, base = { wind: { dir: 180, spd: 5 }, gust: 5, rain: 0, spread: 8, low: 0, lowEff: 0, ceilZ: 2600, ceil0Z: 2700, exc: 1.5, wmax: 15, sun: null, z: 1500,
+        a: { lfcI: null, cape: 0, cin: 0, cumulus: false }, diag: null, gap: 0 }, site = { id: "x", name: "x", lat: 45.7, lon: 6.5, alt: 1500, ori: [180] };
+      const calm = scoreSpot(site, { ...base, top: { z: 2600, spd: 10, dir: 180, shear: 3 } }, null);
+      const sh = scoreSpot(site, { ...base, top: { z: 2600, spd: 18, dir: 270, shear: RULES.aloft.shear + 5 } }, null);
+      return { a: calm.T, b: sh.T, sh: sh.sh, calmSh: calm.sh };
+    });
+    assert(out.sh === true && out.calmSh === false, "drapeau de cisaillement " + JSON.stringify(out));
+    assert(out.a === out.b, `note thermique modifiée (${out.a} → ${out.b})`);
+  });
+
+  await test("fusion des doublons : jamais entre deux fiches FFVL", async () => {
+    const n = await page.evaluate(() => window.__T.mergeSites([
+      { id: "a", kind: "takeoff", src: "FFVL", ffvl: {}, lat: 45.7150, lon: 6.4700, ori: [180], name: "Bisanne Sud" },
+      { id: "b", kind: "takeoff", src: "FFVL", ffvl: {}, lat: 45.7170, lon: 6.4720, ori: [315], name: "Bisanne Nord-Ouest" },
+      { id: "c", kind: "takeoff", src: "OSM", lat: 45.7151, lon: 6.4701, ori: [180], name: "Bisanne (OSM)" }]).length);
+    assert(n === 2, `${n} sites après fusion (attendu 2)`);
+  });
+
+  await test("lecture IGC", async () => {
+    const r = await page.evaluate(() => {
+      const L = ["AXXX", "HFDTE070826"]; for (let k = 0; k < 40; k++) { const s = 36000 + k * 10, hh = String(Math.floor(s / 3600)).padStart(2, "0"), mm = String(Math.floor(s / 60) % 60).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
+        L.push(`B${hh}${mm}${ss}4543200N00630000EA${String(1900 + k * 5).padStart(5, "0")}${String(1900 + k * 5).padStart(5, "0")}`); }
+      const f = window.__T.parseIGC(L.join("\n")); return { date: f.date, n: f.fx.length, z: f.fx[39].z };
+    });
+    assert(r.date === "2026-08-07" && r.n === 40 && r.z === 2095, JSON.stringify(r));
+  });
+
+  await test("recherche des sites et classement", async () => {
+    await search(page);
+    const t = await page.evaluate(() => ({
+      rows: document.querySelectorAll("#spotTbl tbody tr[data-row]").length,
+      names: window.__T.SP.takeoffs.map(x => x.name),
+      chips: document.querySelectorAll("#spotTbl .wfc").length,
+      strips: document.querySelectorAll("#spotTbl .hstrip").length,
+      cells: document.querySelectorAll("#spotTbl .hstrip i").length,
+      aloft: document.querySelectorAll("#spotTbl .wft").length }));
+    assert(t.rows >= 4, `${t.rows} lignes`);
+    assert(t.names.some(n => /Bisanne.*Sud/i.test(n)) && t.names.some(n => /Bisanne.*Nord/i.test(n)), "Bisanne Sud et Nord-Ouest attendus : " + t.names.join(", "));
+    assert(t.chips === t.rows, `pastilles de vent ${t.chips}/${t.rows}`);
+    assert(t.strips === t.rows && t.cells >= t.rows * 5, `frises ${t.strips}/${t.rows}, ${t.cells} cases`);
+    assert(t.aloft > 0, "aucun vent au plafond affiché");
+  });
+
+  await test("fiche : frise horaire cliquable", async () => {
+    assert(leaflet, "Leaflet indisponible");
+    await page.click("#spotTbl tbody tr[data-row]");
+    await page.waitForSelector("#ficheBody .hgrid");
+    const before = await page.evaluate(() => window.__T.SP.hour);
+    const target = await page.evaluate(() => [...document.querySelectorAll("#ficheBody [data-sethour]")].map(b => +b.dataset.sethour).find(k => k !== window.__T.SP.hour));
+    await page.click(`#ficheBody [data-sethour="${target}"]`);
+    await page.waitForSelector(`#ficheBody .hh.on[data-sethour="${target}"]`);
+    const after = await page.evaluate(() => ({ h: window.__T.SP.hour, sel: document.getElementById("spotHour").value }));
+    assert(after.h === target && +after.sel === target && before !== target, JSON.stringify({ before, target, after }));
+    await page.screenshot({ path: path.join(OUT, "fiche.png"), fullPage: false });
+  });
+
+  await test("fiche : comparaison des modèles", async () => {
+    assert(leaflet, "Leaflet indisponible");
+    await page.click("#ficheBody [data-cmpmod]");
+    await page.waitForSelector("#mcmp .mtab", { timeout: 20000 });
+    const r = await page.evaluate(() => ({ rows: document.querySelectorAll("#mcmp .mtab tbody tr").length, errs: document.querySelectorAll("#mcmp .mtab td[colspan]").length, verdict: document.querySelector("#mcmp .why li")?.textContent }));
+    assert(r.rows === 3 && r.errs === 0, JSON.stringify(r));
+    assert(/Modèles (divergents|concordants)/.test(r.verdict || ""), "verdict : " + r.verdict);
+    assert(calls.om.some(u => /models=meteofrance_arpege_europe/.test(u)) && calls.om.some(u => /models=icon_seamless/.test(u)), "appels ARPEGE / ICON absents");
+    const n = calls.om.length; await page.click("#ficheBody [data-cmpmod], #mcmp").catch(() => {}); // une seconde demande passe par le cache
+    assert(calls.om.length === n, "requêtes Open-Meteo répétées malgré le cache");
+    await page.locator("#fiche").screenshot({ path: path.join(OUT, "fiche-modeles.png") });
+  });
+
+  await test("calque kk7 : saison, moment et paramètre src", async () => {
+    assert(leaflet, "Leaflet indisponible");
+    const key = await page.evaluate(() => window.__T.kk7Key());
+    assert(/^thermals_(jan|apr|jul|oct)_(04|07|10)$/.test(key), "clé " + key);
+    await page.evaluate(() => { const { SP } = window.__T; SP.kk7.addTo(SP.map); });
+    await page.waitForTimeout(800);
+    assert(calls.kk7.length > 0, "aucune tuile kk7 demandée");
+    assert(calls.kk7.every(u => u.includes(`/tiles/${key}/`) && /\?src=/.test(u)), "adresse : " + calls.kk7[0]);
+    assert(calls.kk7.length <= 40, `${calls.kk7.length} tuiles : préchargement ?`);
+    const n = await page.evaluate(() => document.querySelectorAll(".leaflet-control-attribution a[href*='kk7']").length);
+    assert(n > 0, "attribution kk7 absente");
+  });
+
+  await test("aucune erreur JavaScript pendant le parcours", async () => { assert(!errors.length, errors.join(" | ")); });
+  await ctx.close();
+
+  // Captures du classement : clair, sombre, téléphone
+  for (const [scheme, width] of [["light", 1280], ["dark", 1280], ["light", 400]]) {
+    await test(`capture du classement (${scheme}, ${width} px)`, async () => {
+      const o = await openPage(browser, url, { scheme, width, leaflet });
+      await search(o.page);
+      if (width <= 400) { const over = await o.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert(over <= 1, `défilement horizontal de ${over} px`); }
+      await o.page.locator("#spotsList").screenshot({ path: path.join(OUT, `classement-${scheme}-${width}.png`) });
+      assert(!o.errors.length, o.errors.join(" | "));
+      await o.ctx.close();
+    });
+  }
+
+  await browser.close();
+  const bad = results.filter(r => !r[0]);
+  console.log(`\n${results.length - bad.length}/${results.length} tests réussis. Captures : tests/out/`);
+  process.exit(bad.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
