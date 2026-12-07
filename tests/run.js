@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, ".."), OUT = path.join(__dirname, "out"), CACH
 fs.mkdirSync(OUT, { recursive: true });
 
 // Copie de l'application avec un accès de test aux fonctions internes (le fichier publié n'est pas modifié)
-const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf"];
+const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH"];
 function buildApp() {
   let s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const end = s.lastIndexOf("})();", s.lastIndexOf("</script>"));
@@ -166,6 +166,25 @@ async function search(page) {
     assert(calls.kk7.length <= 40, `${calls.kk7.length} tuiles : préchargement ?`);
     const n = await page.evaluate(() => document.querySelectorAll(".leaflet-control-attribution a[href*='kk7']").length);
     assert(n > 0, "attribution kk7 absente");
+  });
+
+  await test("prévision des thermiques sur la carte", async () => {
+    assert(leaflet, "Leaflet indisponible");
+    const cls = await page.evaluate(() => { const f = window.__T.thClass; return [f(null, 1, 0), f(200, 1, 0), f(800, 1, 0), f(800, 0.3, 0), f(2000, 1.5, 0), f(2000, 1.5, 1)]; });
+    assert(JSON.stringify(cls) === "[0,0,2,1,4,0]", "classes " + JSON.stringify(cls));
+    await page.evaluate(() => { const { SP } = window.__T, sel = document.getElementById("spotHour"), k = SP.times.findIndex(t => t.slice(11, 13) === "14");
+      sel.value = k; sel.dispatchEvent(new Event("change")); SP.map.setView([45.72, 6.5], 11); });
+    await page.waitForFunction(() => /14:00/.test(document.querySelector(".thleg .thmsg")?.textContent || ""), null, { timeout: 20000 });
+    await page.waitForFunction(() => /mailles/.test(document.querySelector(".thleg .thmsg")?.textContent || ""), null, { timeout: 20000 });
+    const r = await page.evaluate(() => ({ leg: document.querySelector(".thleg .thmsg").textContent, cells: document.querySelectorAll(".leaflet-overlay-pane path").length, labels: document.querySelectorAll(".thlab").length }));
+    const n = +(r.leg.match(/(\d+) mailles/) || [])[1];
+    assert(n > 0 && n <= 64, "mailles : " + r.leg);
+    assert(r.cells > 0 && r.labels > 0, JSON.stringify(r));
+    const light = calls.om.filter(u => /temperature_400hPa/.test(u) && !/temperature_300hPa/.test(u));
+    assert(light.length > 0, "requête légère absente");
+    const before = calls.om.length; await page.evaluate(() => { const { SP } = window.__T; SP.map.panBy([5, 0]); }); await page.waitForTimeout(1200);
+    assert(calls.om.length === before, `${calls.om.length - before} requêtes en plus pour un petit déplacement (cache)`);
+    await page.locator("#map").screenshot({ path: path.join(OUT, "carte-thermiques.png") });
   });
 
   await test("aucune erreur JavaScript pendant le parcours", async () => { assert(!errors.length, errors.join(" | ")); });
