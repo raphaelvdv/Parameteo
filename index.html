@@ -374,13 +374,17 @@ details.more.help .note{margin-top:8px;max-width:90ch}
 .spots-list #spotTbl{table-layout:fixed;width:100%}
 .spots-list #spotTbl th:nth-child(1){width:48px}
 .spots-list #spotTbl th:nth-child(2){width:58px}
-.spots-list #spotTbl th:nth-child(4){width:62px}
+.spots-list #spotTbl th:nth-child(4){width:72px}
 .spots-list #spotTbl th:nth-child(5){width:60px}
 .spots-list #spotTbl th{letter-spacing:.04em}
 .spots-list #spotTbl td{overflow:hidden}
 .spots-list #spotTbl .sub{white-space:normal}
 .spots-list #spotTbl .why1{font-family:var(--f-body);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spots-list #spotTbl tbody tr:hover td{background:var(--tint)}
+#spotTbl .wfc{display:inline-flex;align-items:center;gap:3px;font:700 14px var(--f-mono);border-radius:9px;padding:2px 7px 2px 4px;white-space:nowrap}
+#spotTbl .wfc svg{width:15px;height:15px;flex:none}
+#spotTbl .wfc.good{color:var(--sc-good);background:var(--sc-good-bg)}#spotTbl .wfc.warn{color:var(--sc-warn);background:var(--sc-warn-bg)}#spotTbl .wfc.bad{color:var(--sc-bad);background:var(--sc-bad-bg)}
+#spotTbl .wfd{font:11px/1.3 var(--f-mono);color:var(--muted);margin-top:2px;white-space:nowrap}
 .score{min-width:34px;height:24px;font-size:12.5px}
 /* Panneaux latéraux de l'émagramme */
 .stat{border-radius:var(--radius-s);border-color:transparent;background:var(--paper)}
@@ -544,7 +548,7 @@ footer{padding:4px 2px 0}
       <aside class="spots-side" id="spotsSide" aria-labelledby="side-t">
       <div class="side-h"><h3 id="side-t">Classement<span class="n" id="sideN"></span></h3><button type="button" class="ghost sm" id="sideClose" aria-controls="spotsSide" aria-expanded="true">Masquer ▶</button></div>
       <div class="fiche" id="fiche" hidden><div class="fiche-bar"><button type="button" class="ghost sm" id="ficheBack">← Classement</button></div><div class="fiche-b" id="ficheBody"></div></div>
-      <div class="spots-list" id="spotsList"><table id="spotTbl"><thead><tr><th class="r" title="Note décollage /100 : vent, axe, rafales, pluie, nuage, orage">Déco</th><th class="r" title="Note thermique /100 : plafond, vigueur, soleil, cumulus, vent en altitude, orage">Therm.</th><th>Décollage</th><th title="En haut : vent prévu à l'altitude du déco (km/h). En dessous : balise la plus proche, moyenne/rafale mesurée (colorée quand la comparaison est active)">Vent</th><th class="r" title="Plafond thermique retenu (m)">Plaf.</th></tr></thead>
+      <div class="spots-list" id="spotsList"><table id="spotTbl"><thead><tr><th class="r" title="Note décollage /100 : vent, axe, rafales, pluie, nuage, orage">Déco</th><th class="r" title="Note thermique /100 : plafond, vigueur, soleil, cumulus, vent en altitude, orage">Therm.</th><th>Décollage</th><th title="En haut : vent prévu au déco (km/h), flèche dans le sens du vent, couleur selon la force et l'axe du déco ; direction et rafales en plaine. En dessous : balise la plus proche, moyenne/rafale mesurée (colorée quand la comparaison est active)">Vent</th><th class="r" title="Plafond thermique retenu (m)">Plaf.</th></tr></thead>
         <tbody><tr><td colspan="5" class="sub">Lancez la recherche pour lister les décollages, du mieux noté au moins bien noté.</td></tr></tbody></table></div>
       </aside>
     </div>
@@ -2063,6 +2067,7 @@ function scoreSpot(site, r, sec) {
     else if (F.st === "actif_autorisation_systematique_requise") dpen(R.autorisation, "Autorisation systématique requise (FFVL)", "warn");
     if (F.al) wd.push({ t: "Alerte FFVL : " + F.al, cls: "bad" }); }
   if (r.rain !== null) { const x = R.rain.find(([mm]) => r.rain >= mm); if (x) dpen(x[1], `${x[3]} (${fr(r.rain)} mm/h)`, x[2]); }
+  const w0 = wd.length;
   if (kmh === null) dpen(R.windUnknown, "Vent au déco inconnu", "warn");
   else { const wtxt = `${abbr(W.dir)} ${Math.round(kmh)} km/h`;
     const x = R.wind.find(([v]) => kmh > v); if (x) dpen(x[1], `${x[3]} (${wtxt})`, x[2]);
@@ -2077,6 +2082,7 @@ function scoreSpot(site, r, sec) {
       dpen(R.nok, `Vent ${abbr(W.dir)} déconseillé pour ce déco (FFVL)`, "bad"); }
   const gk = r.gust !== null ? r.gust * 1.852 : null;
   if (gk !== null) { const x = R.gust.find(([v]) => gk > v); if (x) dpen(x[1], `Rafales ${Math.round(gk)} km/h en plaine`, x[2]); }
+  const wItems = wd.slice(w0), wc = wItems.some(y => y.cls === "bad") ? "bad" : wItems.some(y => y.cls === "warn") ? "warn" : "good";
   if (r.spread !== null && r.spread <= R.cloud.spread) dpen(R.cloud.pen, "Déco probablement dans le nuage", "bad");
   else if (r.cloud && r.cloud.kind === "in") dpen(R.cloud.edgePen, "Déco dans ou au bord de la couche nuageuse (diagnostic nuages)", "warn");
   else if (r.low !== null && r.low >= R.cloud.low && r.spread !== null && r.spread <= R.cloud.lowSpread) dpen(R.cloud.lowPen, "Plafond nuageux bas", "warn");
@@ -2110,7 +2116,7 @@ function scoreSpot(site, r, sec) {
   if (h <= 0) T = Math.min(T, Q.noThermMax);
   T = Math.round(Math.max(0, Math.min(100, T)));
   const rank = D < RULES.rankCut ? D / 2 : (D + T) / 2;
-  return { D, T, dc: cls100(D), tc: cls100(T), wd, wt, rank };
+  return { D, T, dc: cls100(D), tc: cls100(T), wd, wt, rank, wc, wt1: wItems.map(y => y.t).join(" · ") };
 }
 // Comparaison prévu / mesuré, quand l'heure choisie approche
 const hoursFromNow = i => SP.times[i] ? Math.abs(new Date(SP.times[i]) - Date.now()) / 3.6e6 : 99;
@@ -2290,7 +2296,7 @@ function renderSpots() {
     const worst = [...sc.wd, ...sc.wt].find(x => x.cls === "bad") || [...sc.wd, ...sc.wt].find(x => x.cls === "warn");
     return `<tr data-row="${esc(t.id)}"><td class="r"><span class="score ${sc.dc}">${sc.D}</span></td><td class="r"><span class="score ${sc.tc}">${sc.T}</span></td>
       <td><div class="nm">${esc(t.name)}</div><div class="sub">${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${fr(t.dist)} km · ${t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "orientation ?"}${r.cloud && r.cloud.kind === "above" ? ' · <b style="color:var(--hi)">☀ au-dessus des nuages</b>' : r.cloud && r.cloud.kind === "in" ? " · ☁ dans les nuages" : ""}${t.cams && t.cams.length ? ' · <span title="Webcam citée par la FFVL">📷</span>' : ""}${t.cross && t.cross.S >= RULES.cls.warn ? ` · <span class="score sm ${t.cross.cls}" title="Potentiel de cross de la journée">XC ${t.cross.S}</span>` : ""}</div><div class="why1" title="${esc(worst ? worst.t : "")}">${t.ffvl && t.ffvl.st !== "actif" ? `<b style="color:var(--${(ST_FFVL[t.ffvl.st] || ["warn"])[0]})">${esc((ST_FFVL[t.ffvl.st] || [0, t.ffvl.st])[1])}</b> · ` : ""}${esc(worst ? worst.t : "Conditions favorables")}</div></td>
-      <td><div>${w ? `${abbr(w.dir)} ${Math.round(w.spd * 1.852)}` : "—"}</div><div style="margin-top:4px">${t.obs ? (t.cmp && t.cmp.active ? `<span class="pill ${t.cmp.v[0]}" title="${esc(t.cmp.v[1] + " · " + t.obs.name)}">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>` : `<span class="sub" title="Mesure actuelle, comparaison inactive à cette heure">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>`) : ""}</div></td><td class="r">${r.ceilZ !== null ? Math.round(r.ceilZ) : "—"}</td></tr>`; }).join("")
+      <td><div>${w ? `<span class="wfc ${sc.wc}" title="Vent prévu au déco : ${esc(sc.wt1)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(w.dir + 180) % 360}deg)"><path d="M12 2 L19 21 L12 16 L5 21 Z" fill="currentColor"/></svg><b>${Math.round(w.spd * 1.852)}</b></span><div class="wfd">${abbr(w.dir)}${r.gust != null ? `<br>raf. ${Math.round(r.gust * 1.852)}` : ""}</div>` : "—"}</div><div style="margin-top:4px">${t.obs ? (t.cmp && t.cmp.active ? `<span class="pill ${t.cmp.v[0]}" title="${esc(t.cmp.v[1] + " · " + t.obs.name)}">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>` : `<span class="sub" title="Mesure actuelle, comparaison inactive à cette heure">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>`) : ""}</div></td><td class="r">${r.ceilZ !== null ? Math.round(r.ceilZ) : "—"}</td></tr>`; }).join("")
     : `<tr><td colspan="5" class="sub">Aucun décollage noté.</td></tr>`;
   $("sideN").textContent = list.length ? `${list.length} décos` : "";
   hideFiche();
