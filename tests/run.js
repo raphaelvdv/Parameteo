@@ -233,9 +233,10 @@ async function search(page) {
   await test("webcams : images FFVL directes, webcam-hd intégrées, vignettes Windy proches, image de jour, lien fournisseur", async () => {
     const h = await page.evaluate(() => window.__T.camsHtml({ cams: ["https://cam.example.org/webcam.jpg?x=1", "https://www.webcam-hd.com/page"] }));
     assert(/<img[^>]+cam\.example\.org\/webcam\.jpg\?x=1&amp;t=/.test(h) && (h.match(/<img/g) || []).length === 1, "image FFVL directe attendue (une seule) : " + h);
-    const w = await page.evaluate(() => window.__T.camsHtml({ cams: ["http://m.webcam-hd.com/st_francois_longchamp/", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois", "https://www.lessaisies.com/webcams.html"] }));
+    const w = await page.evaluate(() => window.__T.camsHtml({ cams: ["http://m.webcam-hd.com/st_francois_longchamp/", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois", "https://www.lessaisies.com/webcams.html",
+      "https://www.skaping.com/grandlac/revard", "https://www.skaping.com/", "http://tignes.roundshot.com/toviere"] }));
     const fr = [...w.matchAll(/<iframe src="([^"]+)"/g)].map(m => m[1]);
-    assert(JSON.stringify(fr) === JSON.stringify(["https://app.webcam-hd.com/st_francois_longchamp", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois"]), "webcam-hd dans la fiche : " + JSON.stringify(fr));
+    assert(JSON.stringify(fr) === JSON.stringify(["https://app.webcam-hd.com/st_francois_longchamp", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois", "https://www.skaping.com/grandlac/revard", "https://tignes.roundshot.com/toviere/"]), "cadres dans la fiche : " + JSON.stringify(fr));
     const o = await openPage(browser, url, { leaflet });
     await o.page.evaluate(() => { localStorage.setItem("emagramme-windy-key", "cle-de-test"); }); await o.page.reload(); await o.page.waitForTimeout(500);
     await search(o.page);
@@ -245,9 +246,15 @@ async function search(page) {
     const th = await o.page.evaluate(() => [...document.querySelectorAll("#ficheBody .camth")].map(b => b.dataset.cam));
     assert(th.includes("101") && !th.includes("103"), "vignettes proches : " + th.join(","));
     await o.page.click('#ficheBody .camth[data-cam="101"]');
-    await o.page.waitForSelector("#ficheBody .cam-img");
-    const f = await o.page.evaluate(() => ({ src: document.querySelector("#ficheBody .cam-img").getAttribute("src"), prov: [...document.querySelectorAll("#ficheBody a.btn")].map(a => a.href) }));
-    assert(/101\/preview/.test(f.src) && f.prov.some(u => /webcam-hd\.com/.test(u)), "fiche webcam : " + JSON.stringify(f));
+    await o.page.waitForSelector("#ficheBody .cam-whd iframe");
+    const f = await o.page.evaluate(() => ({ src: document.querySelector("#ficheBody .cam-whd iframe").getAttribute("src"), prov: [...document.querySelectorAll("#ficheBody a.btn")].map(a => a.href) }));
+    assert(f.src === "https://app.webcam-hd.com/bisanne" && f.prov.some(u => /webcam-hd\.com/.test(u)), "fiche webcam (fournisseur en cadre) : " + JSON.stringify(f));
+    await o.page.click("#ficheBody [data-cv]");
+    const v = await o.page.evaluate(() => ({ open: document.getElementById("camView").open, src: document.querySelector("#cvB iframe") && document.querySelector("#cvB iframe").getAttribute("src"), t: document.getElementById("cvT").textContent }));
+    assert(v.open && v.src === "https://app.webcam-hd.com/bisanne" && v.t === "Bisanne sommet", "visionneuse plein écran : " + JSON.stringify(v));
+    await o.page.screenshot({ path: path.join(OUT, "webcam-plein-ecran.png") });
+    await o.page.click("#cvX");
+    assert(await o.page.evaluate(() => !document.getElementById("camView").open && !document.getElementById("cvB").innerHTML), "visionneuse non refermée");
     const n = await o.page.evaluate(() => { const T = window.__T, d = document.createElement("div"); d.innerHTML = T.camFiche(T.WC.list.find(w => w.id === 102)); const e = d.querySelector(".cam-img");
       const full = document.createElement("div"); full.innerHTML = T.camFiche(T.WC.list.find(w => w.id === 103));
       return { src: e && e.getAttribute("src"), txt: d.textContent, full: full.querySelector(".cam-img").getAttribute("src"), fullCls: full.querySelector(".cam-img").className }; });

@@ -213,6 +213,13 @@ dialog#rules::backdrop{background:rgba(10,15,30,.45)}
 .cam-live{position:relative;width:100%;aspect-ratio:16/10;margin-top:6px;border-radius:var(--radius-s);overflow:hidden;background:var(--rule)}.cam-live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cam-img{display:block;width:100%;height:auto;object-fit:contain;border-radius:var(--radius-s);margin-top:6px;background:var(--rule)}
 .cam-live.cam-whd{aspect-ratio:4/3}
+.cam-act{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px}
+.cam-imgbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;min-height:0;height:auto;box-shadow:none}
+dialog.camview{width:min(1400px,calc(100% - 24px));height:min(88vh,900px);padding:0;border:0;border-radius:var(--radius);background:var(--ink);color:var(--surface);overflow:hidden}
+dialog.camview[open]{display:flex;flex-direction:column}dialog.camview::backdrop{background:rgba(10,15,30,.7)}
+.cv-h{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--accent);color:var(--accent-ink)}.cv-h b{flex:1;font:700 16px var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-h a{color:var(--accent-ink);font-size:13px;white-space:nowrap}.cv-h button{background:var(--surface);color:var(--accent);border-color:var(--surface)}
+.cv-b{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.cv-b iframe{width:100%;height:100%;border:0;background:var(--surface)}.cv-b img{max-width:100%;max-height:100%;object-fit:contain}
 .cam-img.small{width:auto;max-width:100%;margin-left:auto;margin-right:auto}
 .camrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .btn.sm{text-decoration:none;display:inline-block}
@@ -473,6 +480,7 @@ footer{padding:4px 2px 0}
     </details>
   </section>
 
+  <dialog id="camView" class="camview" aria-labelledby="cvT"><div class="cv-h"><b id="cvT">Webcam</b><a id="cvLink" href="#" target="_blank" rel="noopener">Ouvrir ↗</a><button type="button" class="sm" id="cvX">Fermer</button></div><div class="cv-b" id="cvB"></div></dialog>
   <dialog id="rules" aria-labelledby="rules-t"><div class="rules-h"><h2 id="rules-t">Paramètres : règles de notation</h2><button type="button" class="ghost sm" id="rulesX">Fermer</button></div><div class="rules-key"><label for="mfKey">Clé API Météo-France (vigilance)</label>
     <div class="row" style="align-items:center"><input id="mfKey" type="password" autocomplete="off" spellcheck="false" placeholder="Collez votre clé ici"><button type="button" class="sm" id="mfKeySave">Enregistrer</button><button type="button" class="quiet sm" id="mfKeyDel">Effacer</button></div>
     <p class="note">Pour afficher la vigilance : créez un compte gratuit sur <a href="https://portail-api.meteofrance.fr" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, abonnez-vous à l'API « Bulletin Vigilance » et générez une clé (« API Key »). Elle est gardée <b>uniquement dans ce navigateur</b> et n'est envoyée qu'à Météo-France.</p><p class="msg" id="mfKeyMsg" hidden></p>
@@ -2425,12 +2433,19 @@ const camHost = u => { try { return new URL(u).hostname.replace(/^(www|m|app)\./
 function camsHtml(x) { const c = x && x.cams; if (!c || !c.length) return "";
   const img = c.filter(isCamImg), bust = Math.floor(Date.now() / (RULES.cams.refresh * 60e3));
   return `<div class="cams">📷 Webcam ${c.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(camHost(u))} ↗</a>`).join(" · ")} <span class="sub">(lien cité par la FFVL)</span></div>`
-    + img.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="cam-ffvl"><img class="cam-img" src="${esc(u + (u.includes("?") ? "&" : "?") + "t=" + bust)}" alt="Image de la webcam ${esc(camHost(u))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cam-ffvl').remove()"></a>`).join("")
-    + c.map(whdEmbed).filter(Boolean).map(u => `<div class="cam-live cam-whd"><iframe src="${esc(u)}" title="Webcam ${esc(camHost(u))}" loading="lazy" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>`
-      + `<div class="sub" style="margin-top:4px">Page de la webcam affichée telle quelle depuis webcam-hd.com. Rien ne s'affiche ? <a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir sur webcam-hd ↗</a></div>`).join(""); }
-// Webcams webcam-hd (stations) : leurs images ne peuvent pas être reprises seules, mais leur page s'affiche dans un cadre ; adresse ramenée sur app.webcam-hd.com en https
-function whdEmbed(u) { try { const x = new URL(u); if (!/(^|\.)webcam-hd\.com$/.test(x.hostname)) return null; const p = x.pathname.replace(/\/+$/, "");
-  return p && p !== "/" ? "https://app.webcam-hd.com" + p : null; } catch { return null; } }
+    + img.map(u => { const src = u + (u.includes("?") ? "&" : "?") + "t=" + bust;
+      return `<div class="cam-ffvl"><button type="button" class="cam-imgbtn" data-cv="img" data-src="${esc(src)}" data-link="${esc(u)}" data-title="Webcam ${esc(camHost(u))}" title="Plein écran"><img class="cam-img" src="${esc(src)}" alt="Image de la webcam ${esc(camHost(u))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cam-ffvl').remove()"></button></div>`; }).join("")
+    + c.map(camEmbed).filter(Boolean).map(u => camFrame(u, "Webcam " + camHost(u))).join(""); }
+// Pages de webcam affichées dans un cadre (leurs images ne peuvent pas être reprises seules) : webcam-hd (ramené sur app.webcam-hd.com),
+// panoramas Skaping et Roundshot ; toujours en https, sinon le navigateur bloque le cadre
+function camEmbed(u) { try { const x = new URL(u), h = x.hostname, p = x.pathname.replace(/\/+$/, "");
+  if (/(^|\.)webcam-hd\.com$/.test(h)) return p ? "https://app.webcam-hd.com" + p : null;
+  if (/(^|\.)skaping\.com$/.test(h)) return p.split("/").filter(Boolean).length >= 2 ? "https://www.skaping.com" + p : null;
+  if (/\.roundshot\.com$/.test(h)) return `https://${h}${p}/`;
+  return null; } catch { return null; } }
+const whdEmbed = camEmbed;
+function camFrame(u, title) { return `<div class="cam-live cam-whd"><iframe src="${esc(u)}" title="${esc(title)}" loading="lazy" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>`
+  + `<div class="cam-act"><button type="button" class="sm soft" data-cv="frame" data-src="${esc(u)}" data-title="${esc(title)}">⤢ Plein écran</button><span class="sub">Rien ne s'affiche ? <a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir sur ${esc(camHost(u))} ↗</a></span></div>`; }
 // Lien FFVL qui pointe directement vers une image (affichée en pleine résolution, sans passer par Windy)
 const isCamImg = u => /\.(jpe?g|png|webp)(\?|$)/i.test(u);
 // Webcams Windy proches d'un déco (vignettes cliquables dans sa fiche)
@@ -2853,7 +2868,9 @@ function camFiche(w) {
   const big = w.provider || w.url, useDay = night && w.dayImg && w.dayImg !== w.img, src = useDay ? w.dayImg : w.img, full = useDay ? w.dayFull : w.full;
   return `<div class="pop"><h4>📷 ${esc(w.title)}</h4><div class="meta">Webcam${w.city ? " · " + esc(w.city) : ""}${ago != null ? ` · image ${ago < 60 ? `il y a ${ago} min` : `il y a ${Math.round(ago / 60)} h`}` : ""}</div>
     ${w.live ? `<div class="cam-live"><iframe src="${esc(w.live)}" title="Webcam en direct : ${esc(w.title)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="sub" style="margin-top:4px">● Flux en direct</div>`
-      : src ? `<a href="${esc(big)}" target="_blank" rel="noopener" title="Voir l'image en grand"><img class="cam-img${full ? "" : " small"}" src="${esc(src)}" alt="${useDay ? "Dernière image de jour" : "Dernière image"} de la webcam ${esc(w.title)}"></a>`
+      : w.provider && camEmbed(w.provider) && !full ? camFrame(camEmbed(w.provider), w.title) + `<div class="sub">Image en pleine résolution, affichée depuis le site du fournisseur (${esc(camHost(w.provider))}).</div>`
+      : src ? (full ? `<button type="button" class="cam-imgbtn" data-cv="img" data-src="${esc(src)}" data-link="${esc(big)}" data-title="${esc(w.title)}" title="Plein écran">` : `<a href="${esc(big)}" target="_blank" rel="noopener" title="Voir l'image en grand">`)
+        + `<img class="cam-img${full ? "" : " small"}" src="${esc(src)}" alt="${useDay ? "Dernière image de jour" : "Dernière image"} de la webcam ${esc(w.title)}">${full ? "</button>" : "</a>"}`
         + `<div class="sub" style="margin-top:4px">${useDay ? "Il fait nuit : dernière image prise de jour. " : ""}${full ? "Pleine résolution." : `Image réduite (offre gratuite de Windy, ~400 px) : touchez-la pour la voir en grand ${w.provider ? "chez le fournisseur" : "sur Windy"}.`} Actualisée toutes les ${RULES.cams.refresh} min tant que la fiche est ouverte.</div>` : ""}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">${w.provider ? `<a class="btn sm soft" href="${esc(w.provider)}" target="_blank" rel="noopener">En grand chez ${esc(camHost(w.provider))} ↗</a>` : ""}<a${w.provider ? "" : ' class="btn sm soft"'} href="${esc(w.url)}" target="_blank" rel="noopener">${w.provider ? "Windy ↗" : "En grand sur Windy ↗"}</a>${w.day ? `<a href="${esc(w.day)}" target="_blank" rel="noopener">Accéléré 24 h ↗</a>` : ""}</div>
     <div class="sub" style="margin-top:6px">Webcams fournies par <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">windy.com</a>.</div></div>`; }
@@ -3071,6 +3088,16 @@ function rulesHtml() {
     ["Relevés des balises FFVL et Pioupiou", "relus à chaque recherche"], ["Sites OpenStreetMap / ParaglidingEarth (option)", "gardés 7 jours"], ["Décollages notés", "tous ceux du rayon de recherche"]])}`;
 }
 $("rulesBtn").addEventListener("click", () => { $("rulesB").innerHTML = rulesHtml(); const d = $("rules"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); });
+// Visionneuse plein écran des webcams (comme les fiches webcam de Spotair) : image en grand ou page du fournisseur dans un cadre
+function camView(kind, src, title, link) { const d = $("camView"); $("cvT").textContent = title || "Webcam"; const l = $("cvLink"); l.href = link || src; l.textContent = `Ouvrir sur ${camHost(link || src)} ↗`;
+  $("cvB").innerHTML = kind === "img" ? `<img src="${esc(src)}" alt="${esc(title || "Webcam")}" referrerpolicy="no-referrer">`
+    : `<iframe src="${esc(src)}" title="${esc(title || "Webcam")}" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+  if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function camViewClose() { const d = $("camView"); if (d.close) d.close(); else d.removeAttribute("open"); }
+$("cvX").addEventListener("click", camViewClose);
+$("camView").addEventListener("close", () => { $("cvB").innerHTML = ""; });
+$("camView").addEventListener("click", e => { if (e.target === $("camView")) camViewClose(); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b) return; e.preventDefault(); e.stopPropagation(); camView(b.dataset.cv, b.dataset.src, b.dataset.title, b.dataset.link); });
 $("rulesX").addEventListener("click", () => { const d = $("rules"); if (d.close) d.close(); else d.removeAttribute("open"); });
 $("rules").addEventListener("click", e => { if (e.target === $("rules") && $("rules").close) $("rules").close(); });
 

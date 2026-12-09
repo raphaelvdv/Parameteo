@@ -88,6 +88,7 @@ async function install(page, opts = {}) {
       return json({ webcams: [cam(101, 45.7165, 6.4715, "Bisanne sommet", noon.toISOString(), { provider: "https://www.webcam-hd.com/bisanne" }),
         cam(102, 45.7300, 6.4900, "Les Saisies nuit", night.toISOString(), {}), cam(103, 45.9, 6.9, "Loin", noon.toISOString(), { full: true })] });
     }
+    if (/webcam-hd\.com$|skaping\.com$|roundshot\.com$/.test(u.hostname)) return route.fulfill({ status: 200, contentType: "text/html", body: "<body style='margin:0;background:#123;color:#fff;font:20px sans-serif'>Webcam simulée</body>" });
     if (u.hostname === "images-webcams.windy.com" || u.hostname === "cam.example.org") return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (u.hostname === "api.pioupiou.fr") return json({ data: [] });
     if (/overpass/.test(u.hostname)) return json({ elements: [] });
