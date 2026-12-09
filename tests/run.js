@@ -139,8 +139,14 @@ async function search(page) {
       strips: document.querySelectorAll("#spotTbl .hstrip").length,
       cells: document.querySelectorAll("#spotTbl .hstrip i").length,
       aloft: document.querySelectorAll("#spotTbl .wft").length,
-      pins: [...document.querySelectorAll("#map .pin2")].map(e => e.textContent) }));
-    assert(t.pins.length && t.pins.every(x => !/\d/.test(x)), "notes affichées sur la carte : " + t.pins.join(" | "));
+      pins: window.__T.SP.takeoffs.filter(x => x.marker && x.res && x.res.wind).map(x => { const e = x.marker.getElement(); return {
+        wind: Math.round(x.res.wind.spd * 1.852), lab: e.querySelector(".dkw") && e.querySelector(".dkw").textContent, txt: e.textContent.replace(/[☀☁]/g, ""),
+        arrow: !!e.querySelector("svg g[transform^=rotate]"), ori: e.querySelectorAll('svg path[fill="var(--good)"]').length, nOri: new Set(x.ori).size }; }),
+      slope: document.querySelectorAll('#map .leaflet-marker-icon svg[style*="transform-origin:20px 4px"]').length }));
+    assert(t.pins.length, "aucun marqueur de déco");
+    assert(t.pins.every(p => p.arrow && +p.lab === p.wind && p.txt === String(p.wind)), "marqueur : flèche et vent du déco attendus, sans note : " + JSON.stringify(t.pins[0]));
+    assert(t.pins.every(p => p.ori === p.nOri), "orientations du déco absentes de la rose : " + JSON.stringify(t.pins.map(p => [p.ori, p.nOri])));
+    assert(t.slope === 0, "flèche de pente IGN encore affichée sur la carte");
     assert(t.rows >= 4, `${t.rows} lignes`);
     assert(t.names.some(n => /Bisanne.*Sud/i.test(n)) && t.names.some(n => /Bisanne.*Nord/i.test(n)), "Bisanne Sud et Nord-Ouest attendus : " + t.names.join(", "));
     assert(t.chips === t.rows, `pastilles de vent ${t.chips}/${t.rows}`);

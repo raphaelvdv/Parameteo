@@ -178,7 +178,11 @@ dt[title],.stat .k[title],th[title],.tip{cursor:help;text-decoration:underline d
 .pin2{display:flex;border-radius:13px;overflow:hidden;border:2px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.45);font:600 11px var(--f-mono);width:max-content}
 .pin2 span{padding:3px 6px;color:var(--surface)}
 .pin2 .sea{background:var(--band-top);color:var(--ink);padding:3px 5px}.pin2 .fog{background:var(--muted);color:var(--surface);padding:3px 5px}
-.pin2.dk{margin:0 auto}.pin2 .dk-i{display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);padding:4px 5px}.pin2 .dk-i.mute{background:var(--muted)}
+.dkm{position:relative;width:30px;height:30px;border-radius:50%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.dkm svg{display:block}.dkm.mute{opacity:.6}
+.dkw{position:absolute;left:24px;top:-6px;font:700 11px/1 var(--f-mono);padding:2px 4px;border-radius:7px;border:1.5px solid var(--surface);background:var(--surface);color:var(--ink)}
+.dkw.good{background:var(--sc-good-bg);color:var(--sc-good)}.dkw.warn{background:var(--sc-warn-bg);color:var(--sc-warn)}.dkw.bad{background:var(--sc-bad-bg);color:var(--sc-bad)}
+.dkc{position:absolute;left:-10px;top:-8px;display:flex;border-radius:8px;overflow:hidden;font-size:10px}.dkc span{padding:1px 3px}
+.dkc .sea{background:var(--band-top);color:var(--ink)}.dkc .fog{background:var(--muted);color:var(--surface)}
 .pin2 .good{background:var(--sc-good-bg);color:var(--sc-good)}.pin2 .warn{background:var(--sc-warn-bg);color:var(--sc-warn)}.pin2 .bad{background:var(--sc-bad-bg);color:var(--sc-bad)}.pin2 .mute{background:var(--muted)}
 .bal{display:flex;align-items:center;gap:2px;font:600 10px var(--f-mono);background:var(--surface);border:1.5px solid currentColor;border-radius:10px;padding:1px 6px 1px 2px;width:max-content;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .bal svg{width:16px;height:16px;display:block}
@@ -387,6 +391,7 @@ details.more.help .note{margin-top:8px;max-width:90ch}
 #spotTbl .wfc svg{width:15px;height:15px;flex:none}
 #spotTbl .wfc.good{color:var(--sc-good);background:var(--sc-good-bg)}#spotTbl .wfc.warn{color:var(--sc-warn);background:var(--sc-warn-bg)}#spotTbl .wfc.bad{color:var(--sc-bad);background:var(--sc-bad-bg)}
 .thleg{background:var(--surface);color:var(--ink);padding:6px 8px;border-radius:8px;box-shadow:var(--shadow);font:12px var(--f-body);max-width:230px}
+.dkleg .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px;border:1px solid var(--rule)}
 .thleg .sub{font-size:11px;color:var(--muted)}@media (max-width:480px){.thleg{max-width:160px;font-size:11px;padding:4px 6px}.thleg .thmsg{display:none}.thl-row{gap:1px 5px;font-size:10px}}.thl-row{display:flex;flex-wrap:wrap;gap:2px 8px;margin:4px 0;font:11px var(--f-mono)}
 .thl-row span{display:inline-flex;align-items:center;gap:3px}.thl-row i{width:12px;height:12px;border-radius:2px;border:1px solid var(--rule)}
 .thlab{font:600 10px var(--f-mono);color:var(--th-ink);text-align:center;text-shadow:0 0 2px var(--th-halo),0 0 2px var(--th-halo),0 0 3px var(--th-halo);white-space:nowrap}
@@ -2398,6 +2403,8 @@ function initMap() {
   SP.thLayer = L.layerGroup(); if (TH.on) SP.thLayer.addTo(SP.map);
   L.control.layers({ "OpenStreetMap": osm, "Topographique": topo, "Satellite": sat }, { "Prévision des thermiques": SP.thLayer, "Thermiques kk7 (vols passés)": SP.kk7 }).addTo(SP.map);
   SP.thLeg = L.control({ position: "bottomleft" }); SP.thLeg.onAdd = () => { const d = L.DomUtil.create("div", "thleg"); L.DomEvent.disableClickPropagation(d); return d; }; SP.thLeg.addTo(SP.map); thLegend();
+  const dl = L.control({ position: "bottomright" }); dl.onAdd = () => { const d = L.DomUtil.create("div", "thleg dkleg"); L.DomEvent.disableClickPropagation(d);
+    d.innerHTML = `<b>Décos</b><div class="thl-row"><span><i class="sw" style="background:var(--good)"></i>orientations</span><span><i class="sw" style="background:var(--sc-bad-bg)"></i>déconseillées</span><span>➤ vent prévu</span></div>`; return d; }; dl.addTo(SP.map);
   SP.map.on("overlayadd overlayremove", e => { if (e.layer !== SP.thLayer) return; TH.on = e.type === "overlayadd"; try { localStorage.setItem("emagramme-thmap", TH.on ? "1" : "0"); } catch { } thermGrid(); });
   SP.map.on("moveend", () => { if (TH.on) thSoon(); });
   if (TH.on) thSoon();
@@ -2426,6 +2433,13 @@ function popupHtml(t) { const r = t.res, sc = t.sc, nl = nearestLanding(t);
     ${cloudHtml(r)}
     <div class="meta">${nl ? `Atterro le plus proche : ${esc(nl.l.name)} (${fr(nl.d)} km${nl.l.alt != null && t.alt != null ? `, ${Math.round(t.alt - nl.l.alt)} m de dénivelé` : ""})` : "Pas d'atterrissage référencé à moins de 8 km"}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="sm" data-spot="${esc(t.id)}">Voir le sondage</button><a href="${esc(t.url)}" target="_blank" rel="noopener">${t.src === "FFVL" ? "Rechercher le site sur ffvl.fr" : "Fiche " + esc(t.src)} ↗</a></div></div>`; }
+// Marqueur de déco : secteurs verts = orientations du déco (FFVL), secteurs rouges = orientations déconseillées, flèche = vent prévu au déco (sens où il souffle)
+function decoRose(t, w) { const sec = (o, r) => { const a1 = (o - 22.5 - 90) * Math.PI / 180, a2 = (o + 22.5 - 90) * Math.PI / 180;
+    return `M15 15 L${(15 + r * Math.cos(a1)).toFixed(2)} ${(15 + r * Math.sin(a1)).toFixed(2)} A${r} ${r} 0 0 1 ${(15 + r * Math.cos(a2)).toFixed(2)} ${(15 + r * Math.sin(a2)).toFixed(2)} Z`; };
+  const ok = [...new Set(t.ori.map(o => Math.round(o * 10) / 10))], bad = [...new Set((t.nok || []).map(o => Math.round(o * 10) / 10))].filter(o => !ok.includes(o));
+  return `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"/>`
+    + bad.map(o => `<path d="${sec(o, 12.4)}" fill="var(--sc-bad-bg)"/>`).join("") + ok.map(o => `<path d="${sec(o, 12.4)}" fill="var(--good)" fill-opacity=".75"/>`).join("")
+    + (w ? `<g transform="rotate(${Math.round(w.dir + 180) % 360} 15 15)"><path d="M15 4 L20.5 20 L15 16.5 L9.5 20 Z" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.2" stroke-linejoin="round"/></g>` : `<circle cx="15" cy="15" r="2" fill="var(--ink)"/>`) + `</svg>`; }
 function renderSpots() {
   const so = soarM(), list = SP.takeoffs.filter(t => t.sc).sort((a, b) => (so ? b.sc.S - a.sc.S || b.sc.D - a.sc.D : b.sc.rank - a.sc.rank) || a.dist - b.dist);
   rankHead();
@@ -2445,13 +2459,14 @@ function renderSpots() {
   SP.landings.forEach(l => L.marker([l.lat, l.lon], { icon: L.divIcon({ className: "clear", html: '<div class="pin land">A</div>', iconSize: [20, 20] }), title: l.name, dc: 1, info: { k: "land", x: l } })
     .on("click", ev => showFiche(ev.target, `<div class="pop"><h4>${esc(l.name)}</h4><div class="meta">Atterrissage · ${l.alt != null ? Math.round(l.alt) + " m" : "alt. ?"}</div>${ffvlHtml(l)}${camsHtml(l)}<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.src === "FFVL" ? "Rechercher le site sur ffvl.fr" : "Fiche " + esc(l.src)} ↗</a></div>`)).addTo(SP.layer));
   drawBeacons(); drawWebcams();
-  SP.takeoffs.forEach(t => { const a = slopeArrow(t); if (a) a.addTo(SP.layer); });
   SP.takeoffs.forEach(t => { const sc = t.sc;
     const ck = t.res && t.res.cloud ? t.res.cloud.kind : null, cb = ck === "above" ? '<span class="sea" aria-label="au-dessus de la mer de nuages">☀</span>' : ck === "in" ? '<span class="fog" aria-label="déco dans les nuages">☁</span>' : "";
-    // Pas de note sur la carte (demande de l'utilisateur : le classement suffit) ; simple marqueur de déco
-    const html = `<div class="pin2 dk" title="${esc(t.name)}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}"><span class="dk-i${sc ? "" : " mute"}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 1.5 L11 10.5 H1 Z" fill="currentColor"/></svg></span>${cb}</div>`;
+    // Pas de note sur la carte (demande de l'utilisateur : le classement suffit) : rose des orientations du déco + vent prévu au déco
+    const w = t.res && t.res.wind, wk = w ? Math.round(w.spd * 1.852) : null, oriTxt = t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "inconnues";
+    const tip = `${t.name} · orientations : ${oriTxt}${t.nok && t.nok.length ? ` · déconseillées (FFVL) : ${[...new Set(t.nok.map(abbr))].join(", ")}` : ""}${w ? ` · vent prévu au déco : ${abbr(w.dir)} ${wk} km/h${t.res.gust != null ? `, rafales ${Math.round(t.res.gust * 1.852)}` : ""}` : ""}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}`;
+    const html = `<div class="dkm${sc ? "" : " mute"}" title="${esc(tip)}">${decoRose(t, w)}${w ? `<span class="dkw ${sc ? sc.wc : ""}">${wk}</span>` : ""}${cb ? `<span class="dkc">${cb}</span>` : ""}</div>`;
     const fm = t.face ? meanOri(t.ori) : null, sx = fm === null ? 0 : Math.sin(fm * Math.PI / 180) * 24, sy = fm === null ? 0 : -Math.cos(fm * Math.PI / 180) * 16;
-    t.marker = L.marker([t.lat, t.lon], { icon: L.divIcon({ className: "clear", html, iconSize: [60, 24], iconAnchor: [30 - sx, 12 - sy] }), title: t.name, dc: 3, info: { k: "deco", x: t }, zIndexOffset: sc ? Math.round(sc.rank * 10) : 0 })
+    t.marker = L.marker([t.lat, t.lon], { icon: L.divIcon({ className: "clear", html, iconSize: [30, 30], iconAnchor: [15 - sx, 15 - sy] }), title: t.name, dc: 3, info: { k: "deco", x: t }, zIndexOffset: sc ? Math.round(sc.rank * 10) : 0 })
       .on("click", ev => showFiche(ev.target, sc ? popupHtml(t) : `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">Non noté (hors des décos les plus proches)</div></div>`)).addTo(SP.layer); });
   if (!SP.fitted) { const bb = L.latLng(c.lat, c.lon).toBounds(c.r * 2000), fit = () => { SP.map.invalidateSize(); SP.map.fitBounds(bb, { padding: [10, 10] }); };
     fit(); setTimeout(() => { fit(); declutter(); }, 300); SP.fitted = true; }
