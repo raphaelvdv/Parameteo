@@ -212,6 +212,11 @@ dialog#rules::backdrop{background:rgba(10,15,30,.45)}
 .vols-t th,.vols-t td{white-space:normal}
 .cam-live{position:relative;width:100%;aspect-ratio:16/10;margin-top:6px;border-radius:var(--radius-s);overflow:hidden;background:var(--rule)}.cam-live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cam-img{display:block;width:100%;height:auto;object-fit:contain;border-radius:var(--radius-s);margin-top:6px;background:var(--rule)}
+.cam-img.small{width:auto;max-width:100%;margin-left:auto;margin-right:auto}
+.camrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.btn.sm{text-decoration:none;display:inline-block}
+.camth{flex:0 0 116px;display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:11px/1.25 var(--f-body);min-height:0;height:auto;box-shadow:none}
+.camth img{width:116px;height:65px;object-fit:cover;border-radius:6px;background:var(--rule)}.camth span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cams{margin:6px 0;font-size:13.5px}.cams a{color:var(--accent)}
 .pin.land{width:20px;height:20px;border-radius:4px;background:var(--dew);font-size:10px}
 .pin.ctr{width:14px;height:14px;background:var(--ink)}
@@ -336,7 +341,7 @@ button.soft:hover{background:var(--tint-2);filter:none}
 button.quiet{background:transparent;border-color:transparent;color:var(--muted)}
 button.quiet:hover{color:var(--accent);background:var(--tint);filter:none}
 button.ghost{border-width:1px}
-button.sm{padding:5px 10px;font-size:13px}
+button.sm,.btn.sm{padding:5px 10px;font-size:13px}
 input[type=number],input[type=text],input[type=search],select,textarea{border-radius:var(--radius-s);background:var(--surface);padding:8px 10px}
 /* Titres de section */
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1939,7 +1944,7 @@ const RULES = Object.freeze({
     steps: [[12, 0.02], [11, 0.03], [10, 0.05], [9, 0.08], [8, 0.12]], levels: [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400] },
   models: { ceil: 500, wind: 10, deco: 25 },
   trend: { hours: [10, 18], rainHours: [8, 20], flux: [30, 50], rain: [0.5, 3], low: 80, midHigh: 120 },
-  cams: { refresh: 5 },
+  cams: { refresh: 5, nearKm: 5, nearMax: 3, nightEl: -4 },
   calib: { siteKm: 1, radius: 5, maxOffset: 300, ok: 150, warn: 400, minN: 10, recentDays: 85 },
   clouds: { sat: 1.5, maxBase: 6000, margin: 50, near: 2500, lowBase: 300, partial: 50, veil: 100, invDepth: 400, invLapse: -2, deep: 2500, front: 120,
     thin: 500, cuTol: 400, lowOpen: 40, dayEnd: 19, burnBase: 1500, burnTol: 0.5 }
@@ -2417,13 +2422,22 @@ function initMap() {
 }
 const camHost = u => { try { return new URL(u).hostname.replace(/^(www|m|app)\./, ""); } catch { return "lien"; } };
 function camsHtml(x) { const c = x && x.cams; if (!c || !c.length) return "";
-  return `<div class="cams">📷 Webcam ${c.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(camHost(u))} ↗</a>`).join(" · ")} <span class="sub">(lien cité par la FFVL)</span></div>`; }
+  const img = c.filter(isCamImg), bust = Math.floor(Date.now() / (RULES.cams.refresh * 60e3));
+  return `<div class="cams">📷 Webcam ${c.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(camHost(u))} ↗</a>`).join(" · ")} <span class="sub">(lien cité par la FFVL)</span></div>`
+    + img.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="cam-ffvl"><img class="cam-img" src="${esc(u + (u.includes("?") ? "&" : "?") + "t=" + bust)}" alt="Image de la webcam ${esc(camHost(u))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cam-ffvl').remove()"></a>`).join(""); }
+// Lien FFVL qui pointe directement vers une image (affichée en pleine résolution, sans passer par Windy)
+const isCamImg = u => /\.(jpe?g|png|webp)(\?|$)/i.test(u);
+// Webcams Windy proches d'un déco (vignettes cliquables dans sa fiche)
+function wcNear(t) { if (!WC.list.length) return "";
+  const n = WC.list.map(w => ({ w, d: distKm(t.lat, t.lon, w.lat, w.lon) })).filter(x => x.d <= RULES.cams.nearKm).sort((a, b) => a.d - b.d).slice(0, RULES.cams.nearMax);
+  if (!n.length) return "";
+  return `<div class="why-h">Webcams proches</div><div class="camrow">${n.map(({ w, d }) => `<button type="button" class="camth" data-cam="${esc(String(w.id))}" title="${esc(w.title)} (${fr(d)} km)">${w.thumb ? `<img src="${esc(w.thumb)}" alt="" loading="lazy">` : "📷"}<span>${esc(w.title)} · ${fr(d)} km</span></button>`).join("")}</div>`; }
 function cloudHtml(r) { const c = r && r.cloud; if (!c) return "";
   return `<div class="why-h">Nuages <span class="pill ${c.cls}">${esc(c.label)}</span></div><ul class="why">${c.it.map(w => `<li class="${w.cls}">${esc(w.t)}</li>`).join("")}</ul>`; }
 const soarSec = (sc, li) => `<div class="why-h">Soaring (vol de pente) <span class="score ${sc.sS}">${sc.S}</span></div>${li(sc.ws)}`;
 function popupHtml(t) { const r = t.res, sc = t.sc, nl = nearestLanding(t);
   const li = arr => `<ul class="why">${arr.map(w => `<li class="${w.cls}">${esc(w.t)}</li>`).join("")}</ul>`;
-  return `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "orientation ?"} · ${fr(t.dist)} km · plafond ${r.prim}</div>${terrHtml(t)}${ffvlHtml(t)}${camsHtml(t)}
+  return `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "orientation ?"} · ${fr(t.dist)} km · plafond ${r.prim}</div>${terrHtml(t)}${ffvlHtml(t)}${camsHtml(t)}${wcNear(t)}
     <div class="why-h">Décollage <span class="score ${sc.dc}">${sc.D}</span></div>${li(sc.wd)}
     ${cmpHtml(t)}
     ${soarM() ? soarSec(sc, li) : ""}<div class="why-h">Thermique en local <span class="score ${sc.tc}">${sc.T}</span></div>${li(sc.wt)}
@@ -2754,6 +2768,7 @@ function openFiche(id) { const t = SP.takeoffs.find(x => x.id === id); if (t && 
 document.addEventListener("click", e => { const b = e.target.closest("[data-spot]"); if (b) { e.stopPropagation(); loadSpot(b.dataset.spot); return; }
   const hb = e.target.closest("[data-sethour]"); if (hb) { e.stopPropagation(); const k = +hb.dataset.sethour, id = hb.dataset.for; SP.hour = k; $("spotHour").value = k; scoreAll(); openFiche(id); return; }
   const mb = e.target.closest("[data-cmpmod]"); if (mb) { e.stopPropagation(); compareModels(mb.dataset.cmpmod); return; }
+  const cb = e.target.closest("[data-cam]"); if (cb) { e.stopPropagation(); const w = WC.list.find(x => String(x.id) === cb.dataset.cam); if (w && w.marker) w.marker.fire("click"); return; }
   const tr = e.target.closest("tr[data-row]"); if (tr && SP.map) { const t = SP.takeoffs.find(x => x.id === tr.dataset.row); if (t && t.marker) { SP.map.setView([t.lat, t.lon], Math.max(SP.map.getZoom(), 13)); showFiche(t.marker, t.sc ? popupHtml(t) : `<div class="pop"><h4>${esc(t.name)}</h4></div>`); $("map").scrollIntoView({ block: "nearest" }); } } });
 
 // ---------- Balises (vent mesuré) ----------
@@ -2818,21 +2833,27 @@ async function loadWebcams(force) {
   if (!force && WC.for === k && Date.now() - WC.at < 9 * 60e3) return WC.txt;
   try { const d = await getJSON(`https://api.windy.com/webcams/api/v3/webcams?nearby=${c.lat.toFixed(4)},${c.lon.toFixed(4)},${Math.min(250, c.r + 5)}&limit=50&include=images,location,urls,player`, 15000, { headers: { "x-windy-api-key": WC.key } });
     WC.list = (d.webcams || []).filter(w => w.location && isFinite(w.location.latitude) && (w.status || "active") === "active").map(w => ({ id: w.webcamId, title: w.title || "Webcam", lat: +w.location.latitude, lon: +w.location.longitude,
-      city: w.location.city || "", upd: w.lastUpdatedOn ? Date.parse(w.lastUpdatedOn) : null, img: w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : null,
-      day: w.player && w.player.day ? w.player.day : null, live: w.player && w.player.live ? w.player.live : null, url: (w.urls && w.urls.detail) || `https://www.windy.com/webcams/${w.webcamId}` }));
+      city: w.location.city || "", upd: w.lastUpdatedOn ? Date.parse(w.lastUpdatedOn) : null, ...wcImgs(w.images || {}),
+      day: w.player && w.player.day ? w.player.day : null, live: w.player && w.player.live ? w.player.live : null, url: (w.urls && w.urls.detail) || `https://www.windy.com/webcams/${w.webcamId}`,
+      provider: w.urls && w.urls.provider && /^https?:/.test(w.urls.provider) ? w.urls.provider : null }));
     WC.at = Date.now(); WC.for = k; WC.txt = `${WC.list.length} webcam${WC.list.length > 1 ? "s" : ""} (Windy).`; return WC.txt;
   } catch (e) { WC.list = []; WC.err = /401|403|refus/i.test(e.message) ? "clé Windy refusée" : e.message; return `Webcams Windy indisponibles (${WC.err}).`; }
 }
+// Plus grande image fournie par Windy (offre gratuite : ~400 px ; offre Professional : pleine résolution), et dernière image de jour
+function wcImgs(im) { const big = o => o ? (o.full || o.preview || o.thumbnail || null) : null, c = im.current || {}, d = im.daylight || {};
+  return { img: big(c), full: !!c.full, thumb: c.thumbnail || c.preview || null, dayImg: big(d), dayFull: !!d.full }; }
 function camFiche(w) {
-  const ago = w.upd ? Math.round((Date.now() - w.upd) / 60000) : null;
+  const ago = w.upd ? Math.round((Date.now() - w.upd) / 60000) : null, night = sunPos(w.lat, w.lon, w.upd || Date.now()).el < RULES.cams.nightEl;
+  const big = w.provider || w.url, useDay = night && w.dayImg && w.dayImg !== w.img, src = useDay ? w.dayImg : w.img, full = useDay ? w.dayFull : w.full;
   return `<div class="pop"><h4>📷 ${esc(w.title)}</h4><div class="meta">Webcam${w.city ? " · " + esc(w.city) : ""}${ago != null ? ` · image ${ago < 60 ? `il y a ${ago} min` : `il y a ${Math.round(ago / 60)} h`}` : ""}</div>
     ${w.live ? `<div class="cam-live"><iframe src="${esc(w.live)}" title="Webcam en direct : ${esc(w.title)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="sub" style="margin-top:4px">● Flux en direct</div>`
-      : w.img ? `<a href="${esc(w.url)}" target="_blank" rel="noopener"><img class="cam-img" src="${esc(w.img)}" alt="Dernière image de la webcam ${esc(w.title)}"></a><div class="sub" style="margin-top:4px">Dernière image, actualisée toutes les ${RULES.cams.refresh} min tant que la fiche est ouverte.</div>` : ""}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a href="${esc(w.url)}" target="_blank" rel="noopener">Ouvrir sur Windy ↗</a>${w.day ? `<a href="${esc(w.day)}" target="_blank" rel="noopener">Accéléré 24 h ↗</a>` : ""}</div>
+      : src ? `<a href="${esc(big)}" target="_blank" rel="noopener" title="Voir l'image en grand"><img class="cam-img${full ? "" : " small"}" src="${esc(src)}" alt="${useDay ? "Dernière image de jour" : "Dernière image"} de la webcam ${esc(w.title)}"></a>`
+        + `<div class="sub" style="margin-top:4px">${useDay ? "Il fait nuit : dernière image prise de jour. " : ""}${full ? "Pleine résolution." : `Image réduite (offre gratuite de Windy, ~400 px) : touchez-la pour la voir en grand ${w.provider ? "chez le fournisseur" : "sur Windy"}.`} Actualisée toutes les ${RULES.cams.refresh} min tant que la fiche est ouverte.</div>` : ""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">${w.provider ? `<a class="btn sm soft" href="${esc(w.provider)}" target="_blank" rel="noopener">En grand chez ${esc(camHost(w.provider))} ↗</a>` : ""}<a${w.provider ? "" : ' class="btn sm soft"'} href="${esc(w.url)}" target="_blank" rel="noopener">${w.provider ? "Windy ↗" : "En grand sur Windy ↗"}</a>${w.day ? `<a href="${esc(w.day)}" target="_blank" rel="noopener">Accéléré 24 h ↗</a>` : ""}</div>
     <div class="sub" style="margin-top:6px">Webcams fournies par <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">windy.com</a>.</div></div>`; }
 function drawWebcams() {
   if (!SP.map || !WC.list.length) return;
-  WC.list.forEach(w => L.marker([w.lat, w.lon], { icon: L.divIcon({ className: "clear", html: '<div class="pin cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="12" cy="13" r="3.6" fill="var(--accent)"/></svg></div>', iconSize: [22, 22] }), title: "Webcam : " + w.title, dc: 1, info: { k: "cam", x: w }, zIndexOffset: -150 })
+  WC.list.forEach(w => w.marker = L.marker([w.lat, w.lon], { icon: L.divIcon({ className: "clear", html: '<div class="pin cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="12" cy="13" r="3.6" fill="var(--accent)"/></svg></div>', iconSize: [22, 22] }), title: "Webcam : " + w.title, dc: 1, info: { k: "cam", x: w }, zIndexOffset: -150 })
     .on("click", async ev => { const m = ev.target; showFiche(m, camFiche(w)); clearInterval(WC.timer);
       const upd = async force => { await loadWebcams(force); const n = WC.list.find(x => x.id === w.id); if (n && SP.selMk === m && !$("fiche").hidden) showFiche(m, camFiche(n)); else clearInterval(WC.timer); };
       if (Date.now() - WC.at > 9 * 60e3) await upd(true);

@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, ".."), OUT = path.join(__dirname, "out"), CACH
 fs.mkdirSync(OUT, { recursive: true });
 
 // Copie de l'application avec un accès de test aux fonctions internes (le fichier publié n'est pas modifié)
-const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH", "soarSpot"];
+const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH", "soarSpot", "camsHtml", "camFiche", "WC"];
 function buildApp() {
   let s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const end = s.lastIndexOf("})();", s.lastIndexOf("</script>"));
@@ -228,6 +228,31 @@ async function search(page) {
     await page.click("#ficheBack");
     await page.click('#rankMode [data-mode="therm"]');
     assert(await page.evaluate(() => document.getElementById("th2").textContent) === "Therm.", "retour au classement thermique");
+  });
+
+  await test("webcams : images FFVL directes, vignettes Windy proches, image de jour, lien fournisseur", async () => {
+    const h = await page.evaluate(() => window.__T.camsHtml({ cams: ["https://cam.example.org/webcam.jpg?x=1", "https://www.webcam-hd.com/page"] }));
+    assert(/<img[^>]+cam\.example\.org\/webcam\.jpg\?x=1&amp;t=/.test(h) && (h.match(/<img/g) || []).length === 1, "image FFVL directe attendue (une seule) : " + h);
+    const o = await openPage(browser, url, { leaflet });
+    await o.page.evaluate(() => { localStorage.setItem("emagramme-windy-key", "cle-de-test"); }); await o.page.reload(); await o.page.waitForTimeout(500);
+    await search(o.page);
+    await o.page.waitForFunction(() => window.__T.WC.list.length === 3, null, { timeout: 10000 });
+    await o.page.evaluate(() => window.__T.openFiche(window.__T.SP.takeoffs.find(t => /Bisanne.*Sud/i.test(t.name)).id));
+    await o.page.waitForSelector("#ficheBody .camth");
+    const th = await o.page.evaluate(() => [...document.querySelectorAll("#ficheBody .camth")].map(b => b.dataset.cam));
+    assert(th.includes("101") && !th.includes("103"), "vignettes proches : " + th.join(","));
+    await o.page.click('#ficheBody .camth[data-cam="101"]');
+    await o.page.waitForSelector("#ficheBody .cam-img");
+    const f = await o.page.evaluate(() => ({ src: document.querySelector("#ficheBody .cam-img").getAttribute("src"), prov: [...document.querySelectorAll("#ficheBody a.btn")].map(a => a.href) }));
+    assert(/101\/preview/.test(f.src) && f.prov.some(u => /webcam-hd\.com/.test(u)), "fiche webcam : " + JSON.stringify(f));
+    const n = await o.page.evaluate(() => { const T = window.__T, d = document.createElement("div"); d.innerHTML = T.camFiche(T.WC.list.find(w => w.id === 102)); const e = d.querySelector(".cam-img");
+      const full = document.createElement("div"); full.innerHTML = T.camFiche(T.WC.list.find(w => w.id === 103));
+      return { src: e && e.getAttribute("src"), txt: d.textContent, full: full.querySelector(".cam-img").getAttribute("src"), fullCls: full.querySelector(".cam-img").className }; });
+    assert(/102d\/preview/.test(n.src) && /nuit/.test(n.txt), "de nuit, l'image de jour est attendue : " + JSON.stringify(n));
+    assert(/103\/full/.test(n.full) && !/small/.test(n.fullCls), "pleine résolution si la clé la fournit : " + JSON.stringify(n));
+    assert(!o.errors.length, o.errors.join(" | "));
+    await o.page.locator("#spotsSide").screenshot({ path: path.join(OUT, "webcam-fiche.png") });
+    await o.ctx.close();
   });
 
   await test("aucune erreur JavaScript pendant le parcours", async () => { assert(!errors.length, errors.join(" | ")); });

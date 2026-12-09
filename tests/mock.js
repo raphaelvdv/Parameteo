@@ -79,6 +79,16 @@ async function install(page, opts = {}) {
       const la = (u.searchParams.get("lat") || "").split("|").map(Number), lo = (u.searchParams.get("lon") || "").split("|").map(Number);
       return json({ elevations: la.map((a, k) => ign(a, lo[k])) });
     }
+    if (u.hostname === "api.windy.com" && u.pathname.startsWith("/webcams/api/v3/webcams")) {
+      if (!route.request().headers()["x-windy-api-key"]) return json({ message: "Unauthorized" }, 401);
+      const img = (k, sz) => `https://images-webcams.windy.com/${k}/${sz}.jpg`, cam = (id, lat, lon, title, upd, opt = {}) => ({ webcamId: id, title, status: "active", lastUpdatedOn: upd,
+        location: { latitude: lat, longitude: lon, city: "Hauteluce" }, images: { current: { thumbnail: img(id, "thumb"), preview: img(id, "preview"), ...(opt.full ? { full: img(id, "full") } : {}) }, daylight: { thumbnail: img(id + "d", "thumb"), preview: img(id + "d", "preview") } },
+        urls: { detail: `https://www.windy.com/webcams/${id}`, provider: opt.provider || null }, player: {} });
+      const night = new Date(), noon = new Date(); night.setUTCHours(1, 0, 0, 0); noon.setUTCHours(11, 30, 0, 0);
+      return json({ webcams: [cam(101, 45.7165, 6.4715, "Bisanne sommet", noon.toISOString(), { provider: "https://www.webcam-hd.com/bisanne" }),
+        cam(102, 45.7300, 6.4900, "Les Saisies nuit", night.toISOString(), {}), cam(103, 45.9, 6.9, "Loin", noon.toISOString(), { full: true })] });
+    }
+    if (u.hostname === "images-webcams.windy.com" || u.hostname === "cam.example.org") return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (u.hostname === "api.pioupiou.fr") return json({ data: [] });
     if (/overpass/.test(u.hostname)) return json({ elements: [] });
     if (u.hostname === "geo.api.gouv.fr") return json([{ code: "73001", codeDepartement: "73" }]);
