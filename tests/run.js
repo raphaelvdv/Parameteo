@@ -138,7 +138,9 @@ async function search(page) {
       chips: document.querySelectorAll("#spotTbl .wfc").length,
       strips: document.querySelectorAll("#spotTbl .hstrip").length,
       cells: document.querySelectorAll("#spotTbl .hstrip i").length,
-      aloft: document.querySelectorAll("#spotTbl .wft").length }));
+      aloft: document.querySelectorAll("#spotTbl .wft").length,
+      pins: [...document.querySelectorAll("#map .pin2")].map(e => e.textContent) }));
+    assert(t.pins.length && t.pins.every(x => !/\d/.test(x)), "notes affichées sur la carte : " + t.pins.join(" | "));
     assert(t.rows >= 4, `${t.rows} lignes`);
     assert(t.names.some(n => /Bisanne.*Sud/i.test(n)) && t.names.some(n => /Bisanne.*Nord/i.test(n)), "Bisanne Sud et Nord-Ouest attendus : " + t.names.join(", "));
     assert(t.chips === t.rows, `pastilles de vent ${t.chips}/${t.rows}`);

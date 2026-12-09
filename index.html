@@ -178,6 +178,7 @@ dt[title],.stat .k[title],th[title],.tip{cursor:help;text-decoration:underline d
 .pin2{display:flex;border-radius:13px;overflow:hidden;border:2px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.45);font:600 11px var(--f-mono);width:max-content}
 .pin2 span{padding:3px 6px;color:var(--surface)}
 .pin2 .sea{background:var(--band-top);color:var(--ink);padding:3px 5px}.pin2 .fog{background:var(--muted);color:var(--surface);padding:3px 5px}
+.pin2.dk{margin:0 auto}.pin2 .dk-i{display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);padding:4px 5px}.pin2 .dk-i.mute{background:var(--muted)}
 .pin2 .good{background:var(--sc-good-bg);color:var(--sc-good)}.pin2 .warn{background:var(--sc-warn-bg);color:var(--sc-warn)}.pin2 .bad{background:var(--sc-bad-bg);color:var(--sc-bad)}.pin2 .mute{background:var(--muted)}
 .bal{display:flex;align-items:center;gap:2px;font:600 10px var(--f-mono);background:var(--surface);border:1.5px solid currentColor;border-radius:10px;padding:1px 6px 1px 2px;width:max-content;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .bal svg{width:16px;height:16px;display:block}
@@ -2286,9 +2287,9 @@ function clusterMarkers() {
     const decos = mem.filter(m => m.options.info.k === "deco" && m.options.info.x.sc).map(m => m.options.info.x).sort((x, y) => y.sc.rank - x.sc.rank), best = decos[0];
     const cnt = k => mem.filter(m => m.options.info.k === k).length, nb = cnt("bal"), nc = cnt("cam"), nl = cnt("land");
     const ori = [...new Set(mem.filter(m => m.options.info.k === "deco").flatMap(m => m.options.info.x.ori || []))], bal = cluBeacon(mem.filter(m => m.options.info.k === "bal").map(m => m.options.info.x));
-    const head = (ori.length ? `<span class="clu-rose">${roseSvg(ori)}</span>` : "") + (best ? `<span class="${best.sc.dc}">${best.sc.D}</span><span class="${best.sc.tc}">${best.sc.T}</span>` : "")
+    const head = (ori.length ? `<span class="clu-rose">${roseSvg(ori)}</span>` : "") + ""
       + (bal ? `<span class="clu-bal ${bal.cls}" title="Balises : vent médian ${Math.round(bal.avg)} km/h, rafale max ${Math.round(bal.max)}">${bal.dir != null ? `<svg viewBox="0 0 24 24" width="11" height="11" style="transform:rotate(${(bal.dir + 180) % 360}deg)"><path d="M12 2 L19 21 L12 16 L5 21 Z" fill="currentColor"/></svg>` : "≈"}${Math.round(bal.avg)}</span>` : "")
-      + (!best && !bal ? `<span class="mute">${mem.length}</span>` : "");
+      + (!ori.length && !bal ? `<span class="mute">${mem.length}</span>` : "");
     const tip = [decos.length && `${decos.length} déco${decos.length > 1 ? "s" : ""}`, nl && `${nl} atterro${nl > 1 ? "s" : ""}`, nb && `${nb} balise${nb > 1 ? "s" : ""}`, nc && `${nc} webcam${nc > 1 ? "s" : ""}`].filter(Boolean).join(", ");
     const html = `<div class="clu" title="${esc(tip)}${best ? " · meilleur : " + esc(best.name) : ""}"><div class="pin2">${head}</div><span class="clu-n">${mem.length}</span>${nc ? '<span class="clu-c" aria-hidden="true">📷</span>' : ""}</div>`;
     const cm = L.marker([lat, lon], { icon: L.divIcon({ className: "clear", html, iconSize: [70, 28], iconAnchor: [35, 14] }), title: `Groupe : ${tip}`, dc: 4, zIndexOffset: 1000 })
@@ -2447,7 +2448,8 @@ function renderSpots() {
   SP.takeoffs.forEach(t => { const a = slopeArrow(t); if (a) a.addTo(SP.layer); });
   SP.takeoffs.forEach(t => { const sc = t.sc;
     const ck = t.res && t.res.cloud ? t.res.cloud.kind : null, cb = ck === "above" ? '<span class="sea" aria-label="au-dessus de la mer de nuages">☀</span>' : ck === "in" ? '<span class="fog" aria-label="déco dans les nuages">☁</span>' : "";
-    const html = sc ? `<div class="pin2" title="Déco ${sc.D} · ${soarM() ? `Soaring ${sc.S}` : `Thermique ${sc.T}`}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}"><span class="${sc.dc}">${sc.D}</span><span class="${soarM() ? sc.sS : sc.tc}">${soarM() ? sc.S : sc.T}</span>${cb}</div>` : '<div class="pin2"><span class="mute">?</span></div>';
+    // Pas de note sur la carte (demande de l'utilisateur : le classement suffit) ; simple marqueur de déco
+    const html = `<div class="pin2 dk" title="${esc(t.name)}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}"><span class="dk-i${sc ? "" : " mute"}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 1.5 L11 10.5 H1 Z" fill="currentColor"/></svg></span>${cb}</div>`;
     const fm = t.face ? meanOri(t.ori) : null, sx = fm === null ? 0 : Math.sin(fm * Math.PI / 180) * 24, sy = fm === null ? 0 : -Math.cos(fm * Math.PI / 180) * 16;
     t.marker = L.marker([t.lat, t.lon], { icon: L.divIcon({ className: "clear", html, iconSize: [60, 24], iconAnchor: [30 - sx, 12 - sy] }), title: t.name, dc: 3, info: { k: "deco", x: t }, zIndexOffset: sc ? Math.round(sc.rank * 10) : 0 })
       .on("click", ev => showFiche(ev.target, sc ? popupHtml(t) : `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">Non noté (hors des décos les plus proches)</div></div>`)).addTo(SP.layer); });
