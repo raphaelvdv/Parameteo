@@ -395,6 +395,13 @@ details.more.help .note{margin-top:8px;max-width:90ch}
 .hstrip{display:flex;gap:2px;margin:4px 0 2px;max-width:180px}.hstrip i{flex:1;height:7px;border-radius:2px;background:var(--sc-bad-bg)}
 .hstrip i.good{background:var(--sc-good)}.hstrip i.warn{background:var(--sc-warn)}.hstrip i.bad{background:var(--sc-bad-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-bad) 35%,transparent)}
 .hstrip i.on{outline:2px solid var(--ink);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;margin-left:auto;flex:none}
+.seg button{border:0;border-radius:0;text-align:center;justify-content:center;display:inline-flex;align-items:center;background:transparent;color:var(--ink);padding:4px 10px;min-height:0;height:auto;font:600 12px/1.2 var(--f-display);letter-spacing:.02em;box-shadow:none;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.side-h h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sideClose{white-space:nowrap}
+.side-h{flex-wrap:wrap}.seg{order:3;margin-left:0;width:100%}.seg button{flex:1;padding:6px 8px;font-size:13px}
 .hgrid{display:grid;gap:3px 2px;align-items:center;margin:4px 0;font-size:11px}.hgrid .hl{font:600 11px var(--f-display);color:var(--muted);padding-right:4px}
 .hgrid .score.sm{min-width:0;width:100%;padding:2px 0;text-align:center;font-size:11px}.hgrid .on{outline:2px solid var(--ink);outline-offset:1px}
 .hgrid .hh{font:11px var(--f-mono);padding:2px 0;min-height:0;background:none;color:var(--muted);border:0;box-shadow:none}.hgrid .hh.on{color:var(--ink);font-weight:700;outline:none;text-decoration:underline}
@@ -562,9 +569,9 @@ footer{padding:4px 2px 0}
       <div class="map-wrap"><div id="map">La carte s'affiche après la recherche.<br>Centre : les coordonnées de la source du sondage.</div>
         <button type="button" id="sideOpen" aria-controls="spotsSide" aria-expanded="false">◀ Classement</button></div>
       <aside class="spots-side" id="spotsSide" aria-labelledby="side-t">
-      <div class="side-h"><h3 id="side-t">Classement<span class="n" id="sideN"></span></h3><button type="button" class="ghost sm" id="sideClose" aria-controls="spotsSide" aria-expanded="true">Masquer ▶</button></div>
+      <div class="side-h"><h3 id="side-t">Classement<span class="n" id="sideN"></span></h3><div class="seg" id="rankMode" role="group" aria-label="Type de classement"><button type="button" data-mode="therm" title="Classer par notes décollage et thermique">Thermique</button><button type="button" data-mode="soar" title="Classer par note soaring : vol de pente dans le vent">Soaring</button></div><button type="button" class="ghost sm" id="sideClose" aria-controls="spotsSide" aria-expanded="true">Masquer ▶</button></div>
       <div class="fiche" id="fiche" hidden><div class="fiche-bar"><button type="button" class="ghost sm" id="ficheBack">← Classement</button></div><div class="fiche-b" id="ficheBody"></div></div>
-      <div class="spots-list" id="spotsList"><table id="spotTbl"><thead><tr><th class="r" title="Note décollage /100 : vent, axe, rafales, pluie, nuage, orage">Déco</th><th class="r" title="Note thermique /100 : plafond, vigueur, soleil, cumulus, vent en altitude, orage">Therm.</th><th>Décollage</th><th title="En haut : vent prévu au déco (km/h), flèche dans le sens du vent, couleur selon la force et l'axe du déco ; direction et rafales en plaine ; vent au plafond (⚠ = cisaillement). En dessous : balise la plus proche, moyenne/rafale mesurée (colorée quand la comparaison est active)">Vent</th><th class="r" title="Plafond thermique retenu (m)">Plaf.</th></tr></thead>
+      <div class="spots-list" id="spotsList"><table id="spotTbl"><thead><tr><th class="r" title="Note décollage /100 : vent, axe, rafales, pluie, nuage, orage">Déco</th><th class="r" id="th2" title="Note thermique /100 : plafond, vigueur, soleil, cumulus, vent en altitude, orage">Therm.</th><th>Décollage</th><th title="En haut : vent prévu au déco (km/h), flèche dans le sens du vent, couleur selon la force et l'axe du déco ; direction et rafales en plaine ; vent au plafond (⚠ = cisaillement). En dessous : balise la plus proche, moyenne/rafale mesurée (colorée quand la comparaison est active)">Vent</th><th class="r" title="Plafond thermique retenu (m)">Plaf.</th></tr></thead>
         <tbody><tr><td colspan="5" class="sub">Lancez la recherche pour lister les décollages, du mieux noté au moins bien noté.</td></tr></tbody></table></div>
       </aside>
     </div>
@@ -1880,7 +1887,8 @@ function analyzeSpot(site, D, i) {
     // Vent au plafond exploitable et écart (cisaillement) avec le vent au déco
     let top = null; if (ceilZ !== null && ceilZ > z + 100) { const wc = windAtZ(ceilZ);
       if (wc) top = { z: ceilZ, spd: Math.hypot(wc.u, wc.v) * 1.852, dir: ((Math.atan2(-wc.u, -wc.v) * 180 / Math.PI) + 360) % 360, shear: w ? Math.hypot(wc.u - w.u, wc.v - w.v) * 1.852 : null }; }
-    return { sun, exc, wmax, top, a, z, wind, gap, smooth, ceil0Z, spread: Tz !== null && Tdz !== null ? Tz - Tdz : null, gust: at("wind_gusts_10m"), rain: at("precipitation"), low: at("cloud_cover_low"), lowEff: above ? 0 : at("cloud_cover_low"), cloud: cd,
+    let ridge = null; { const wr = windAtZ(z + RULES.soar.above); if (wr) ridge = { spd: Math.hypot(wr.u, wr.v) * 1.852, dir: ((Math.atan2(-wr.u, -wr.v) * 180 / Math.PI) + 360) % 360 }; }
+    return { sun, exc, wmax, top, ridge, a, z, wind, gap, smooth, ceil0Z, spread: Tz !== null && Tdz !== null ? Tz - Tdz : null, gust: at("wind_gusts_10m"), rain: at("precipitation"), low: at("cloud_cover_low"), lowEff: above ? 0 : at("cloud_cover_low"), cloud: cd,
       ceilZ, prim: a.relief || smooth ? "relief" : "sol", diag: a.diag ? a.diag.kind : null };
   } finally { Object.assign(S, save); }
 }
@@ -1918,6 +1926,9 @@ const RULES = Object.freeze({
   cross: { hours: [10, 18], decoMin: 40, hMin: 500, rain: 0.2, hFull: 5, heightFull: 1500, excFull: 1.5, wind: [15, 40], downMin: 10,
     pts: { hours: 30, height: 30, exc: 20, wind: 20 }, stormPen: 20, lidPen: 15, v0: 20, tail: 0.5, useHours: 0.7, lidDist: 0.5 },
   aloft: { shear: 20 },
+  soar: { speed: [10, 18, 28, 35], speedPts: 45, strongKeep: 0.3, axis: [[20, 35], [35, 25], [50, 10]], unknownAxis: 10, offCap: 20,
+    gust: [10, 18], gustPts: [15, 7], gustMax: 40, gustMaxPen: 30, above: 300, lamDir: 30, lamRatio: 1.6, lamPts: 5, slopeMin: 15, slopePen: 15,
+    rain: [[1, 60], [0.2, 30]], cloudPen: 30, storm: 30, over: 15, nok: 30, thermExc: 1 },
   thermMap: { bins: [300, 700, 1200, 1800], weakExc: 0.5, rain: 0.2, maxCells: 64, opacity: 0.45, labelZoom: 11,
     steps: [[12, 0.02], [11, 0.03], [10, 0.05], [9, 0.08], [8, 0.12]], levels: [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400] },
   models: { ceil: 500, wind: 10, deco: 25 },
@@ -2142,9 +2153,47 @@ function scoreSpot(site, r, sec) {
   if (sec) T -= sec.pT;
   if (h <= 0) T = Math.min(T, Q.noThermMax);
   T = Math.round(Math.max(0, Math.min(100, T)));
-  const rank = D < RULES.rankCut ? D / 2 : (D + T) / 2;
-  return { D, T, dc: cls100(D), tc: cls100(T), wd, wt, rank, ac, sh, wc, wt1: wItems.map(y => y.t).join(" · ") };
+  const rank = D < RULES.rankCut ? D / 2 : (D + T) / 2, so = soarSpot(site, r, sec);
+  return { D, T, dc: cls100(D), tc: cls100(T), wd, wt, rank, ac, sh, wc, wt1: wItems.map(y => y.t).join(" · "), S: so.S, sS: so.cls, ws: so.it };
 }
+// Note soaring (vol de pente, ascendance dynamique) : vent face à la pente, force suffisante sans excès, vent régulier, flux laminaire au-dessus du relief
+function soarSpot(site, r, sec) {
+  const Q = RULES.soar, it = [], W = r.wind, F = site.ffvl, a = r.a;
+  if (F && (F.st === "interdit" || F.st === "interdit_sauf_autorisation")) return { S: 0, cls: "bad", it: [{ t: "Site interdit (FFVL)", cls: "bad" }] };
+  if (!W) return { S: 0, cls: "bad", it: [{ t: "Vent au déco inconnu", cls: "bad" }] };
+  const kmh = W.spd * 1.852, wtxt = `${abbr(W.dir)} ${Math.round(kmh)} km/h`, [s0, s1, s2, s3] = Q.speed;
+  let S = 0, cap = 100, f;
+  if (kmh < s0) { f = 0; cap = Q.offCap; it.push({ t: `Vent trop faible pour le soaring (${wtxt})`, cls: "bad" }); }
+  else if (kmh < s1) { f = (kmh - s0) / (s1 - s0); it.push({ t: `Vent un peu faible (${wtxt}) : soaring limité aux pentes raides et aux voiles légères`, cls: "warn" }); }
+  else if (kmh <= s2) { f = 1; it.push({ t: `Force idéale pour le soaring (${wtxt})`, cls: "good" }); }
+  else if (kmh <= s3) { f = 1 - (1 - Q.strongKeep) * (kmh - s2) / (s3 - s2); it.push({ t: `Vent fort (${wtxt}) : risque de reculer, pour pilotes confirmés`, cls: "warn" }); }
+  else { f = 0; cap = Q.offCap; it.push({ t: `Vent trop fort (${wtxt})`, cls: "bad" }); }
+  S += f * Q.speedPts;
+  if (!site.ori.length) { S += Q.unknownAxis; it.push({ t: "Orientation du déco inconnue : axe de la pente non évalué", cls: "warn" }); }
+  else { const d = Math.min(...site.ori.map(o => angDiff(o, W.dir))), x = Q.axis.find(([v]) => d <= v);
+    if (x) { S += x[1]; it.push(x === Q.axis[0] ? { t: "Vent face à la pente", cls: "good" } : { t: `Vent décalé de ${Math.round(d)}° par rapport à la pente`, cls: "warn" }); }
+    else { cap = Math.min(cap, Q.offCap); it.push(d > 90 ? { t: "Vent arrière : pente sous le vent (rotors)", cls: "bad" } : { t: `Vent de travers (${Math.round(d)}°) : pas d'ascendance dynamique`, cls: "bad" }); } }
+  const gk = r.gust != null ? r.gust * 1.852 : null;
+  if (gk === null) S += Q.gustPts[1];
+  else if (gk > Q.gustMax) { S -= Q.gustMaxPen; it.push({ t: `Rafales ${Math.round(gk)} km/h en plaine`, cls: "bad" }); }
+  else { const e = gk - kmh; if (e <= Q.gust[0]) S += Q.gustPts[0]; else if (e <= Q.gust[1]) { S += Q.gustPts[1]; it.push({ t: `Vent irrégulier (rafales ${Math.round(gk)} km/h)`, cls: "warn" }); } else it.push({ t: `Vent rafaleux (rafales ${Math.round(gk)} km/h)`, cls: "bad" }); }
+  if (r.ridge && kmh >= s0) { const dd = angDiff(r.ridge.dir, W.dir), q = r.ridge.spd / Math.max(kmh, 1), rt = `${abbr(r.ridge.dir)} ${Math.round(r.ridge.spd)} km/h`;
+    if (dd <= Q.lamDir && q <= Q.lamRatio) { S += Q.lamPts; it.push({ t: `Flux régulier jusqu'à +${Q.above} m (${rt})`, cls: "good" }); }
+    else it.push({ t: `Le vent change au-dessus du relief (+${Q.above} m : ${rt}) : gradient ou turbulence`, cls: "warn" }); }
+  const u = r.sun; if (u && u.src === "ign" && u.aspect !== null && u.slope < Q.slopeMin) { S -= Q.slopePen; it.push({ t: `Pente douce (${Math.round(u.slope)}° mesurés) : ascendance dynamique faible`, cls: "warn" }); }
+  if (r.rain != null) { const x = Q.rain.find(([mm]) => r.rain >= mm); if (x) { S -= x[1]; it.push({ t: x[0] >= 1 ? "Pluie" : "Averses ou bruine", cls: x[0] >= 1 ? "bad" : "warn" }); } }
+  if (r.spread != null && r.spread <= RULES.deco.cloud.spread) { S -= Q.cloudPen; it.push({ t: "Relief probablement dans le nuage", cls: "bad" }); }
+  const S0 = RULES.deco.storm, storm = a.lfcI >= 0 && a.cape >= S0.cape && a.cin > S0.cin, over = !storm && a.lfcI >= 0 && a.cape >= S0.capeOver && a.cin > S0.cinOver;
+  if (storm) { S -= Q.storm; it.push({ t: "Risque d'orage", cls: "bad" }); } else if (over) { S -= Q.over; it.push({ t: "Surdéveloppement possible", cls: "warn" }); }
+  if (kmh >= RULES.deco.calm && site.nok && site.nok.length && Math.min(...site.nok.map(o => angDiff(o, W.dir))) <= RULES.deco.axis.ok) { S -= Q.nok; it.push({ t: `Vent ${abbr(W.dir)} déconseillé pour ce déco (FFVL)`, cls: "bad" }); }
+  if (sec && sec.pD) { S -= sec.pD; it.push({ t: `Vent variable dans le secteur (−${sec.pD}, voir Décollage)`, cls: "warn" }); }
+  if (r.exc != null && r.exc >= Q.thermExc && r.ceilZ != null && r.ceilZ > r.z) it.push({ t: "Thermiques actifs : soaring mêlé de thermique, plus turbulent près du relief", cls: "info" });
+  S = Math.round(Math.max(0, Math.min(cap, 100, S)));
+  return { S, cls: cls100(S), it };
+}
+// Classement thermique (par défaut) ou soaring, mémorisé
+SP.mode = (() => { try { return localStorage.getItem("emagramme-rank") === "soar" ? "soar" : "therm"; } catch { return "therm"; } })();
+const soarM = () => SP.mode === "soar";
 // Comparaison prévu / mesuré, quand l'heure choisie approche
 const hoursFromNow = i => SP.times[i] ? Math.abs(new Date(SP.times[i]) - Date.now()) / 3.6e6 : 99;
 function compareBeacon(site, r, obs, i) {
@@ -2363,30 +2412,32 @@ function camsHtml(x) { const c = x && x.cams; if (!c || !c.length) return "";
   return `<div class="cams">📷 Webcam ${c.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(camHost(u))} ↗</a>`).join(" · ")} <span class="sub">(lien cité par la FFVL)</span></div>`; }
 function cloudHtml(r) { const c = r && r.cloud; if (!c) return "";
   return `<div class="why-h">Nuages <span class="pill ${c.cls}">${esc(c.label)}</span></div><ul class="why">${c.it.map(w => `<li class="${w.cls}">${esc(w.t)}</li>`).join("")}</ul>`; }
+const soarSec = (sc, li) => `<div class="why-h">Soaring (vol de pente) <span class="score ${sc.sS}">${sc.S}</span></div>${li(sc.ws)}`;
 function popupHtml(t) { const r = t.res, sc = t.sc, nl = nearestLanding(t);
   const li = arr => `<ul class="why">${arr.map(w => `<li class="${w.cls}">${esc(w.t)}</li>`).join("")}</ul>`;
   return `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "orientation ?"} · ${fr(t.dist)} km · plafond ${r.prim}</div>${terrHtml(t)}${ffvlHtml(t)}${camsHtml(t)}
     <div class="why-h">Décollage <span class="score ${sc.dc}">${sc.D}</span></div>${li(sc.wd)}
     ${cmpHtml(t)}
-    <div class="why-h">Thermique en local <span class="score ${sc.tc}">${sc.T}</span></div>${li(sc.wt)}
-    ${t.cross ? `<div class="why-h">Cross (journée) <span class="score ${t.cross.cls}">${t.cross.S}</span></div>${t.cross.hours ? `<div class="meta">Distance indicative ≈ ${t.cross.km} km, ${esc(t.cross.route)}. À confirmer sur place : ce potentiel ne remplace ni l'analyse du parcours ni les espaces aériens.</div>` : ""}${li(t.cross.why)}` : ""}
+    ${soarM() ? soarSec(sc, li) : ""}<div class="why-h">Thermique en local <span class="score ${sc.tc}">${sc.T}</span></div>${li(sc.wt)}
+    ${soarM() ? "" : soarSec(sc, li)}${t.cross ? `<div class="why-h">Cross (journée) <span class="score ${t.cross.cls}">${t.cross.S}</span></div>${t.cross.hours ? `<div class="meta">Distance indicative ≈ ${t.cross.km} km, ${esc(t.cross.route)}. À confirmer sur place : ce potentiel ne remplace ni l'analyse du parcours ni les espaces aériens.</div>` : ""}${li(t.cross.why)}` : ""}
     ${stripHtml(t, true)}
     <div class="why-h">Modèles</div><div id="mcmp" data-id="${esc(t.id)}">${t.mcmp && t.mcmp.tm === SP.times[SP.hour] ? t.mcmp.html : `<button type="button" class="sm soft" data-cmpmod="${esc(t.id)}">Comparer AROME, ARPEGE et ICON</button> <span class="sub">3 appels Open-Meteo au plus</span>`}</div>
     ${cloudHtml(r)}
     <div class="meta">${nl ? `Atterro le plus proche : ${esc(nl.l.name)} (${fr(nl.d)} km${nl.l.alt != null && t.alt != null ? `, ${Math.round(t.alt - nl.l.alt)} m de dénivelé` : ""})` : "Pas d'atterrissage référencé à moins de 8 km"}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="sm" data-spot="${esc(t.id)}">Voir le sondage</button><a href="${esc(t.url)}" target="_blank" rel="noopener">${t.src === "FFVL" ? "Rechercher le site sur ffvl.fr" : "Fiche " + esc(t.src)} ↗</a></div></div>`; }
 function renderSpots() {
-  const list = SP.takeoffs.filter(t => t.sc).sort((a, b) => b.sc.rank - a.sc.rank || a.dist - b.dist);
+  const so = soarM(), list = SP.takeoffs.filter(t => t.sc).sort((a, b) => (so ? b.sc.S - a.sc.S || b.sc.D - a.sc.D : b.sc.rank - a.sc.rank) || a.dist - b.dist);
+  rankHead();
   const tb = $("spotTbl").tBodies[0];
-  tb.innerHTML = list.length ? list.map(t => { const r = t.res, w = r.wind, sc = t.sc;
-    const worst = [...sc.wd, ...sc.wt].find(x => x.cls === "bad") || [...sc.wd, ...sc.wt].find(x => x.cls === "warn");
-    return `<tr data-row="${esc(t.id)}"><td class="r"><span class="score ${sc.dc}">${sc.D}</span></td><td class="r"><span class="score ${sc.tc}">${sc.T}</span></td>
+  tb.innerHTML = list.length ? list.map(t => { const r = t.res, w = r.wind, sc = t.sc, why = so ? [...sc.ws, ...sc.wd] : [...sc.wd, ...sc.wt];
+    const worst = why.find(x => x.cls === "bad") || why.find(x => x.cls === "warn");
+    return `<tr data-row="${esc(t.id)}"><td class="r"><span class="score ${sc.dc}">${sc.D}</span></td><td class="r"><span class="score ${so ? sc.sS : sc.tc}">${so ? sc.S : sc.T}</span></td>
       <td><div class="nm">${esc(t.name)}</div><div class="sub">${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${fr(t.dist)} km · ${t.ori.length ? [...new Set(t.ori.map(abbr))].join(", ") : "orientation ?"}${r.cloud && r.cloud.kind === "above" ? ' · <b style="color:var(--hi)">☀ au-dessus des nuages</b>' : r.cloud && r.cloud.kind === "in" ? " · ☁ dans les nuages" : ""}${t.cams && t.cams.length ? ' · <span title="Webcam citée par la FFVL">📷</span>' : ""}${t.cross && t.cross.S >= RULES.cls.warn ? ` · <span class="score sm ${t.cross.cls}" title="Potentiel de cross de la journée">XC ${t.cross.S}</span>` : ""}</div>${stripHtml(t)}<div class="why1" title="${esc(worst ? worst.t : "")}">${t.ffvl && t.ffvl.st !== "actif" ? `<b style="color:var(--${(ST_FFVL[t.ffvl.st] || ["warn"])[0]})">${esc((ST_FFVL[t.ffvl.st] || [0, t.ffvl.st])[1])}</b> · ` : ""}${esc(worst ? worst.t : "Conditions favorables")}</div></td>
       <td><div>${w ? `<span class="wfc ${sc.wc}" title="Vent prévu au déco : ${esc(sc.wt1)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(w.dir + 180) % 360}deg)"><path d="M12 2 L19 21 L12 16 L5 21 Z" fill="currentColor"/></svg><b>${Math.round(w.spd * 1.852)}</b></span><div class="wfd">${abbr(w.dir)}${r.gust != null ? `<span class="gs"> · </span><span class="g">raf. ${Math.round(r.gust * 1.852)}</span>` : ""}</div>` : "—"}</div>${r.top ? `<div class="wft ${sc.ac}" title="Vent au plafond (${zr(r.top.z)}) : ${abbr(r.top.dir)} ${Math.round(r.top.spd)} km/h${sc.sh ? ` · cisaillement de ${Math.round(r.top.shear)} km/h avec le déco` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(r.top.dir + 180) % 360}deg)"><path d="M12 2 L19 21 L12 16 L5 21 Z" fill="currentColor"/></svg>${Math.round(r.top.spd)}<span class="u">plaf.</span>${sc.sh ? '<span class="shr" aria-label="cisaillement">⚠</span>' : ""}</div>` : ""}<div style="margin-top:4px">${t.obs ? (t.cmp && t.cmp.active ? `<span class="pill ${t.cmp.v[0]}" title="${esc(t.cmp.v[1] + " · " + t.obs.name)}">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>` : `<span class="sub" title="Mesure actuelle, comparaison inactive à cette heure">${abbr(t.obs.dir)} ${Math.round(t.obs.avg)}/${Math.round(t.obs.max)}</span>`) : ""}</div></td><td class="r">${r.ceilZ !== null ? Math.round(r.ceilZ) : "—"}</td></tr>`; }).join("")
     : `<tr><td colspan="5" class="sub">Aucun décollage noté.</td></tr>`;
   $("sideN").textContent = list.length ? `${list.length} décos` : "";
   hideFiche();
-  if (!initMap()) return;
+  if (!SP.center || !initMap()) return;
   unspider(); SP.layer.clearLayers();
   const c = SP.center; L.circle([c.lat, c.lon], { radius: c.r * 1000, color: getComputedStyle(document.documentElement).getPropertyValue("--accent"), weight: 1.5, fillOpacity: 0.04 }).addTo(SP.layer);
   L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "clear", html: '<div class="pin ctr"></div>', iconSize: [14, 14] }), title: SP.here && S.place === "Ma position" ? "Votre position" : "Centre de recherche" }).addTo(SP.layer);
@@ -2396,7 +2447,7 @@ function renderSpots() {
   SP.takeoffs.forEach(t => { const a = slopeArrow(t); if (a) a.addTo(SP.layer); });
   SP.takeoffs.forEach(t => { const sc = t.sc;
     const ck = t.res && t.res.cloud ? t.res.cloud.kind : null, cb = ck === "above" ? '<span class="sea" aria-label="au-dessus de la mer de nuages">☀</span>' : ck === "in" ? '<span class="fog" aria-label="déco dans les nuages">☁</span>' : "";
-    const html = sc ? `<div class="pin2" title="Déco ${sc.D} · Thermique ${sc.T}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}"><span class="${sc.dc}">${sc.D}</span><span class="${sc.tc}">${sc.T}</span>${cb}</div>` : '<div class="pin2"><span class="mute">?</span></div>';
+    const html = sc ? `<div class="pin2" title="Déco ${sc.D} · ${soarM() ? `Soaring ${sc.S}` : `Thermique ${sc.T}`}${ck === "above" ? " · au-dessus de la mer de nuages" : ck === "in" ? " · dans les nuages" : ""}"><span class="${sc.dc}">${sc.D}</span><span class="${soarM() ? sc.sS : sc.tc}">${soarM() ? sc.S : sc.T}</span>${cb}</div>` : '<div class="pin2"><span class="mute">?</span></div>';
     const fm = t.face ? meanOri(t.ori) : null, sx = fm === null ? 0 : Math.sin(fm * Math.PI / 180) * 24, sy = fm === null ? 0 : -Math.cos(fm * Math.PI / 180) * 16;
     t.marker = L.marker([t.lat, t.lon], { icon: L.divIcon({ className: "clear", html, iconSize: [60, 24], iconAnchor: [30 - sx, 12 - sy] }), title: t.name, dc: 3, info: { k: "deco", x: t }, zIndexOffset: sc ? Math.round(sc.rank * 10) : 0 })
       .on("click", ev => showFiche(ev.target, sc ? popupHtml(t) : `<div class="pop"><h4>${esc(t.name)}</h4><div class="meta">Non noté (hors des décos les plus proches)</div></div>`)).addTo(SP.layer); });
@@ -2412,7 +2463,7 @@ function crossFor(t, D, i0) {
   const H = []; D.times.forEach((tm, i) => { const h = +tm.slice(11, 13); if (tm.slice(0, 10) === day && h >= Q.hours[0] && h <= Q.hours[1]) H.push(i); });
   const ok = [], strip = []; let storm = 0;
   for (const i of H) { let r, sc; try { r = analyzeSpot(t, D, i); sc = scoreSpot(t, r, null); } catch { continue; }
-    strip.push({ i, tm: D.times[i], h: +D.times[i].slice(11, 13), D: sc.D, T: sc.T, ceil: r.ceilZ });
+    strip.push({ i, tm: D.times[i], h: +D.times[i].slice(11, 13), D: sc.D, T: sc.T, S: sc.S, ceil: r.ceilZ });
     const a = r.a; if (a.lfcI >= 0 && a.cape >= RULES.deco.storm.capeOver && a.cin > RULES.deco.storm.cinOver) storm++;
     const h = r.ceilZ != null ? r.ceilZ - r.z : 0;
     if (sc.D >= Q.decoMin && h >= Q.hMin && !(r.rain >= Q.rain)) { const w = windAtAltD(D, i, (r.z + r.ceilZ) / 2); ok.push({ i, h, exc: r.exc ?? 0, w, lid: r.diag === "lid", top: r.ceilZ }); } }
@@ -2435,11 +2486,12 @@ function crossFor(t, D, i0) {
   return (SP.crossC[key] = { S, cls: cls100(S), hours: n, km, route, why, strip }); }
 // Frise horaire de la journée (10–18 h) : couleur = la plus basse des deux notes (sans la cohérence du secteur)
 function stripHtml(t, big) { const s = t.cross && t.cross.strip; if (!s || !s.length) return ""; const cur = SP.times && SP.times[SP.hour];
-  const tip = o => `${o.h} h : déco ${o.D}, thermique ${o.T}${o.ceil != null ? `, plafond ${zr(o.ceil)}` : ""}`;
-  if (!big) return `<div class="hstrip" title="Journée ${s[0].h}–${s[s.length - 1].h} h, couleur = la plus basse des deux notes">${s.map(o => `<i class="${cls100(Math.min(o.D, o.T))}${o.tm === cur ? " on" : ""}" title="${tip(o)}"></i>`).join("")}</div>`;
+  const tip = o => `${o.h} h : déco ${o.D}, thermique ${o.T}, soaring ${o.S}${o.ceil != null ? `, plafond ${zr(o.ceil)}` : ""}`;
+  if (!big) return `<div class="hstrip" title="Journée ${s[0].h}–${s[s.length - 1].h} h, couleur = la plus basse des notes déco et ${soarM() ? "soaring" : "thermique"}">${s.map(o => `<i class="${cls100(Math.min(o.D, soarM() ? o.S : o.T))}${o.tm === cur ? " on" : ""}" title="${tip(o)}"></i>`).join("")}</div>`;
   return `<div class="why-h">Au fil de la journée</div><div class="hgrid" style="grid-template-columns:auto repeat(${s.length},1fr)"><span></span>${s.map(o => `<button type="button" class="hh${o.tm === cur ? " on" : ""}" data-sethour="${o.i}" data-for="${esc(t.id)}" title="Choisir ${o.h} h">${o.h}</button>`).join("")}`
     + `<span class="hl">Déco</span>${s.map(o => `<span class="score sm ${cls100(o.D)}${o.tm === cur ? " on" : ""}" title="${tip(o)}">${o.D}</span>`).join("")}`
-    + `<span class="hl">Therm.</span>${s.map(o => `<span class="score sm ${cls100(o.T)}${o.tm === cur ? " on" : ""}" title="${tip(o)}">${o.T}</span>`).join("")}</div>`
+    + `<span class="hl">Therm.</span>${s.map(o => `<span class="score sm ${cls100(o.T)}${o.tm === cur ? " on" : ""}" title="${tip(o)}">${o.T}</span>`).join("")}`
+    + `<span class="hl">Soaring</span>${s.map(o => `<span class="score sm ${cls100(o.S)}${o.tm === cur ? " on" : ""}" title="${tip(o)}">${o.S}</span>`).join("")}</div>`
     + `<div class="meta">Toucher une heure pour la choisir. Notes sans la cohérence du secteur.</div>`; }
 function scoreAll() {
   const i = SP.hour; if (SP.kk7) { const u = kk7Url(); if (SP.kk7._url !== u) SP.kk7.setUrl(u); } if (SP.thLayer && TH.on) thSoon();
@@ -2615,6 +2667,7 @@ function pointHtml(t) {
   return `<div class="pop"><h4>Point choisi</h4><div class="meta">${t.lat.toFixed(4)}, ${t.lon.toFixed(4)} · ${t.alt != null ? Math.round(t.alt) + " m" : "alt. ?"} · ${esc(t.timeTxt)}</div>
     ${terrHtml(t)}<div class="meta">Vent prévu à cette altitude : ${w ? `${esc(dirName(w.dir))}, ${Math.round(w.spd * 1.852)} km/h` : "—"} · plafond ${r.ceilZ !== null ? zr(r.ceilZ) : "—"} (${r.prim})</div>
     <div class="why-h">Thermique en local <span class="score ${sc.tc}">${sc.T}</span></div>${li(sc.wt)}
+    <div class="why-h">Soaring (vol de pente) <span class="score ${sc.sS}">${sc.S}</span></div>${li(sc.ws)}
     <div class="why-h">Si l'on décollait ici <span class="score ${sc.dc}">${sc.D}</span></div>${li(sc.wd)}
     ${cloudHtml(r)}
     <div class="meta">${t.ori.length ? "Orientation du « déco » déduite de la pente IGN. " : ""}Point hors des sites référencés : vérifiez qu'un décollage y est possible et autorisé.</div>
@@ -2672,6 +2725,14 @@ $("nowBtn").addEventListener("click", () => { if (!SP.times.length) { spotMsg("L
   let k = 0, best = 1e9; SP.times.forEach((t, n) => { const d = Math.abs(new Date(t) - Date.now()); if (d < best) { best = d; k = n; } });
   SP.hour = k; $("spotHour").value = k; scoreAll(); });
 $("spotDT").addEventListener("change", () => { if (SP.data.length) scoreAll(); });
+function rankHead() { const so = soarM(), h = $("th2");
+  h.textContent = so ? "Soar." : "Therm.";
+  h.title = so ? "Note soaring /100 (vol de pente) : force du vent, vent face à la pente, régularité, flux au-dessus du relief, pluie, nuage, orage" : "Note thermique /100 : plafond, vigueur, soleil, cumulus, vent en altitude, orage";
+  document.querySelectorAll("#rankMode [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === SP.mode))); }
+function setRankMode(m) { SP.mode = m === "soar" ? "soar" : "therm"; try { localStorage.setItem("emagramme-rank", SP.mode); } catch {}
+  rankHead(); if (SP.takeoffs.some(t => t.sc)) renderSpots(); }
+$("rankMode").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) setRankMode(b.dataset.mode); });
+rankHead();
 function openFiche(id) { const t = SP.takeoffs.find(x => x.id === id); if (t && t.marker && SP.map) showFiche(t.marker, t.sc ? popupHtml(t) : `<div class="pop"><h4>${esc(t.name)}</h4></div>`); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-spot]"); if (b) { e.stopPropagation(); loadSpot(b.dataset.spot); return; }
   const hb = e.target.closest("[data-sethour]"); if (hb) { e.stopPropagation(); const k = +hb.dataset.sethour, id = hb.dataset.for; SP.hour = k; $("spotHour").value = k; scoreAll(); openFiche(id); return; }
@@ -2879,6 +2940,19 @@ function rulesHtml() {
     ...Q.wind.map(([v, p]) => [`Vent dans la couche des thermiques au-dessus de ${v} km/h`, `−${p}`]), ...Q.rain.map(([mm, p]) => [`Précipitations de ${fr(mm)} mm/h ou plus`, `−${p}`]),
     ["Risque d'orage", `−${Q.storm}`], ["Surdéveloppement possible", `−${Q.over}`], ["Aucun thermique au-dessus du déco", `note limitée à ${Q.noThermMax}`],
     [`Cisaillement : écart de vent entre le déco et le plafond d'au moins ${RULES.aloft.shear} km/h (signalé, sans effet sur la note)`, "0"]])}
+  <h3>Note soaring (sur 100, vol de pente)</h3>
+  <p>Ascendance dynamique le long de la pente : vent au déco face à la pente, assez fort sans excès, régulier, et qui garde sa direction au-dessus du relief. Sert au classement « Soaring » ; prévision uniquement.</p>
+  ${(() => { const Q = RULES.soar; return tbl([
+    [`Force : de ${Q.speed[0]} à ${Q.speed[1]} km/h (progressif), idéale de ${Q.speed[1]} à ${Q.speed[2]} km/h`, `jusqu'à +${Q.speedPts}`],
+    [`Vent fort de ${Q.speed[2]} à ${Q.speed[3]} km/h`, `de +${Q.speedPts} à +${Math.round(Q.speedPts * Q.strongKeep)}`],
+    [`Vent sous ${Q.speed[0]} ou au-dessus de ${Q.speed[3]} km/h`, `note limitée à ${Q.offCap}`],
+    ...Q.axis.map(([d, p]) => [`Écart entre le vent et l'orientation de la pente ≤ ${d}°`, `+${p}`]), [`Écart > ${Q.axis[Q.axis.length - 1][0]}° (travers ou arrière)`, `note limitée à ${Q.offCap}`], ["Orientation inconnue", `+${Q.unknownAxis}`],
+    [`Rafales en plaine au plus ${Q.gust[0]} km/h au-dessus du vent moyen`, `+${Q.gustPts[0]}`], [`… au plus ${Q.gust[1]} km/h au-dessus (ou rafales inconnues)`, `+${Q.gustPts[1]}`], [`Rafales au-dessus de ${Q.gustMax} km/h`, `−${Q.gustMaxPen}`],
+    [`Vent à +${Q.above} m dans la même direction (± ${Q.lamDir}°) et au plus ${fr(Q.lamRatio)} fois plus fort`, `+${Q.lamPts}`],
+    [`Pente mesurée (IGN) sous ${Q.slopeMin}°`, `−${Q.slopePen}`], ...Q.rain.map(([mm, p]) => [`Précipitations de ${fr(mm)} mm/h ou plus`, `−${p}`]),
+    ["Relief probablement dans le nuage", `−${Q.cloudPen}`], ["Risque d'orage", `−${Q.storm}`], ["Surdéveloppement possible", `−${Q.over}`],
+    ["Vent venant d'une orientation déconseillée par la FFVL", `−${Q.nok}`], ["Cohérence du secteur (vent variable autour du déco)", "même retrait que la note décollage"],
+    ["Site interdit (FFVL)", "0"]]); })()}
   <h3>Prévision des thermiques sur la carte</h3>
   <p>Grille sur la zone affichée (au plus ${RULES.thermMap.maxCells} mailles, une requête légère par maille, gardée 1 h). Analyse depuis le sol du modèle, sans chauffe des pentes ; ne modifie pas les notes.</p>
   ${tbl([...RULES.thermMap.bins.map((v, k) => [`Couleur ${k + 1} : plafond exploitable à au moins ${v} m au-dessus du sol du modèle`, `--th${k + 1}`]),

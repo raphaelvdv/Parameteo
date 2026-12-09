@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, ".."), OUT = path.join(__dirname, "out"), CACH
 fs.mkdirSync(OUT, { recursive: true });
 
 // Copie de l'application avec un accès de test aux fonctions internes (le fichier publié n'est pas modifié)
-const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH"];
+const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH", "soarSpot"];
 function buildApp() {
   let s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const end = s.lastIndexOf("})();", s.lastIndexOf("</script>"));
@@ -94,6 +94,23 @@ async function search(page) {
     });
     assert(out.sh === true && out.calmSh === false, "drapeau de cisaillement " + JSON.stringify(out));
     assert(out.a === out.b, `note thermique modifiée (${out.a} → ${out.b})`);
+  });
+
+  await test("note soaring : force, axe de la pente, pluie, site interdit", async () => {
+    const o = await page.evaluate(() => {
+      const { scoreSpot } = window.__T, site = { id: "x", name: "x", lat: 45.7, lon: 6.5, alt: 1500, ori: [180] };
+      const base = { gust: 28 / 1.852, rain: 0, spread: 8, low: 0, lowEff: 0, ceilZ: 1600, ceil0Z: 1700, exc: 0.3, wmax: 20, sun: null, z: 1500, top: null,
+        ridge: { spd: 25, dir: 180 }, a: { lfcI: -1, cape: 0, cin: 0, cumulus: false }, diag: null, gap: 0 };
+      const S = (dir, kmh, extra = {}, st = site) => scoreSpot(st, { ...base, wind: { dir, spd: kmh / 1.852 }, ...extra }, null);
+      const ok = S(180, 22);
+      return { ok: ok.S, okC: ok.sS, weak: S(180, 6).S, cross: S(270, 22).S, back: S(0, 22), rain: S(180, 22, { rain: 2 }).S, ffvl: S(180, 22, {}, { ...site, ffvl: { st: "interdit" } }).S,
+        turb: S(180, 22, { ridge: { spd: 60, dir: 260 } }).S, strong: S(180, 33, { gust: 38 / 1.852 }).S };
+    });
+    assert(o.ok === 100 && o.okC === "good", "conditions idéales : " + JSON.stringify(o));
+    assert(o.weak <= 20 && o.cross <= 20 && o.back.S <= 20, `vent faible / travers / arrière trop bien notés : ${o.weak}, ${o.cross}, ${o.back.S}`);
+    assert(o.back.ws.some(x => /arrière/.test(x.t)), "raison « vent arrière » absente");
+    assert(o.rain === 40 && o.ffvl === 0, `pluie ${o.rain} (attendu 40), interdit ${o.ffvl}`);
+    assert(o.turb < o.ok && o.strong < o.ok && o.strong > 20, `flux perturbé ${o.turb}, vent fort ${o.strong}`);
   });
 
   await test("fusion des doublons : jamais entre deux fiches FFVL", async () => {
@@ -185,6 +202,24 @@ async function search(page) {
     const before = calls.om.length; await page.evaluate(() => { const { SP } = window.__T; SP.map.panBy([5, 0]); }); await page.waitForTimeout(1200);
     assert(calls.om.length === before, `${calls.om.length - before} requêtes en plus pour un petit déplacement (cache)`);
     await page.locator("#map").screenshot({ path: path.join(OUT, "carte-thermiques.png") });
+  });
+
+  await test("classement soaring : bouton, tri, fiche, mémorisation", async () => {
+    await page.click('#rankMode [data-mode="soar"]');
+    const t = await page.evaluate(() => ({ th: document.getElementById("th2").textContent, pressed: document.querySelector('#rankMode [data-mode="soar"]').getAttribute("aria-pressed"),
+      ls: localStorage.getItem("emagramme-rank"), shown: [...document.querySelectorAll("#spotTbl tbody tr[data-row]")].map(r => +r.cells[1].textContent),
+      want: [...document.querySelectorAll("#spotTbl tbody tr[data-row]")].map(r => window.__T.SP.takeoffs.find(x => x.id === r.dataset.row).sc.S) }));
+    assert(t.th === "Soar." && t.pressed === "true" && t.ls === "soar", JSON.stringify(t));
+    assert(JSON.stringify(t.shown) === JSON.stringify(t.want), "notes affichées ≠ notes soaring");
+    assert(t.want.every((v, k) => !k || t.want[k - 1] >= v), "classement non trié par note soaring : " + t.want.join(","));
+    await page.locator("#spotsSide").screenshot({ path: path.join(OUT, "classement-soaring.png") });
+    await page.click("#spotTbl tbody tr[data-row]");
+    await page.waitForSelector("#ficheBody .hgrid");
+    const f = await page.evaluate(() => ({ sec: /Soaring \(vol de pente\)/.test(document.getElementById("ficheBody").textContent), row: [...document.querySelectorAll("#ficheBody .hgrid .hl")].map(e => e.textContent) }));
+    assert(f.sec && f.row.includes("Soaring"), JSON.stringify(f));
+    await page.click("#ficheBack");
+    await page.click('#rankMode [data-mode="therm"]');
+    assert(await page.evaluate(() => document.getElementById("th2").textContent) === "Therm.", "retour au classement thermique");
   });
 
   await test("aucune erreur JavaScript pendant le parcours", async () => { assert(!errors.length, errors.join(" | ")); });
