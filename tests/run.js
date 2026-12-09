@@ -230,9 +230,12 @@ async function search(page) {
     assert(await page.evaluate(() => document.getElementById("th2").textContent) === "Therm.", "retour au classement thermique");
   });
 
-  await test("webcams : images FFVL directes, vignettes Windy proches, image de jour, lien fournisseur", async () => {
+  await test("webcams : images FFVL directes, webcam-hd intégrées, vignettes Windy proches, image de jour, lien fournisseur", async () => {
     const h = await page.evaluate(() => window.__T.camsHtml({ cams: ["https://cam.example.org/webcam.jpg?x=1", "https://www.webcam-hd.com/page"] }));
     assert(/<img[^>]+cam\.example\.org\/webcam\.jpg\?x=1&amp;t=/.test(h) && (h.match(/<img/g) || []).length === 1, "image FFVL directe attendue (une seule) : " + h);
+    const w = await page.evaluate(() => window.__T.camsHtml({ cams: ["http://m.webcam-hd.com/st_francois_longchamp/", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois", "https://www.lessaisies.com/webcams.html"] }));
+    const fr = [...w.matchAll(/<iframe src="([^"]+)"/g)].map(m => m[1]);
+    assert(JSON.stringify(fr) === JSON.stringify(["https://app.webcam-hd.com/st_francois_longchamp", "https://app.webcam-hd.com/ste-foy-tarentaise/plan-bois"]), "webcam-hd dans la fiche : " + JSON.stringify(fr));
     const o = await openPage(browser, url, { leaflet });
     await o.page.evaluate(() => { localStorage.setItem("emagramme-windy-key", "cle-de-test"); }); await o.page.reload(); await o.page.waitForTimeout(500);
     await search(o.page);

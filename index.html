@@ -212,6 +212,7 @@ dialog#rules::backdrop{background:rgba(10,15,30,.45)}
 .vols-t th,.vols-t td{white-space:normal}
 .cam-live{position:relative;width:100%;aspect-ratio:16/10;margin-top:6px;border-radius:var(--radius-s);overflow:hidden;background:var(--rule)}.cam-live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cam-img{display:block;width:100%;height:auto;object-fit:contain;border-radius:var(--radius-s);margin-top:6px;background:var(--rule)}
+.cam-live.cam-whd{aspect-ratio:4/3}
 .cam-img.small{width:auto;max-width:100%;margin-left:auto;margin-right:auto}
 .camrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .btn.sm{text-decoration:none;display:inline-block}
@@ -2424,7 +2425,12 @@ const camHost = u => { try { return new URL(u).hostname.replace(/^(www|m|app)\./
 function camsHtml(x) { const c = x && x.cams; if (!c || !c.length) return "";
   const img = c.filter(isCamImg), bust = Math.floor(Date.now() / (RULES.cams.refresh * 60e3));
   return `<div class="cams">📷 Webcam ${c.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(camHost(u))} ↗</a>`).join(" · ")} <span class="sub">(lien cité par la FFVL)</span></div>`
-    + img.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="cam-ffvl"><img class="cam-img" src="${esc(u + (u.includes("?") ? "&" : "?") + "t=" + bust)}" alt="Image de la webcam ${esc(camHost(u))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cam-ffvl').remove()"></a>`).join(""); }
+    + img.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="cam-ffvl"><img class="cam-img" src="${esc(u + (u.includes("?") ? "&" : "?") + "t=" + bust)}" alt="Image de la webcam ${esc(camHost(u))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.cam-ffvl').remove()"></a>`).join("")
+    + c.map(whdEmbed).filter(Boolean).map(u => `<div class="cam-live cam-whd"><iframe src="${esc(u)}" title="Webcam ${esc(camHost(u))}" loading="lazy" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>`
+      + `<div class="sub" style="margin-top:4px">Page de la webcam affichée telle quelle depuis webcam-hd.com. Rien ne s'affiche ? <a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir sur webcam-hd ↗</a></div>`).join(""); }
+// Webcams webcam-hd (stations) : leurs images ne peuvent pas être reprises seules, mais leur page s'affiche dans un cadre ; adresse ramenée sur app.webcam-hd.com en https
+function whdEmbed(u) { try { const x = new URL(u); if (!/(^|\.)webcam-hd\.com$/.test(x.hostname)) return null; const p = x.pathname.replace(/\/+$/, "");
+  return p && p !== "/" ? "https://app.webcam-hd.com" + p : null; } catch { return null; } }
 // Lien FFVL qui pointe directement vers une image (affichée en pleine résolution, sans passer par Windy)
 const isCamImg = u => /\.(jpe?g|png|webp)(\?|$)/i.test(u);
 // Webcams Windy proches d'un déco (vignettes cliquables dans sa fiche)
