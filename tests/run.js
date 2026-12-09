@@ -212,6 +212,16 @@ async function search(page) {
     await page.locator("#map").screenshot({ path: path.join(OUT, "carte-thermiques.png") });
   });
 
+  await test("carte agrandie : largeur de la page, hauteur de l'écran, plein écran", async () => {
+    const r = await page.evaluate(() => { const m = document.getElementById("map").getBoundingClientRect(), sd = document.getElementById("spotsSide").getBoundingClientRect(); return { w: m.width + sd.width, h: m.height, vw: innerWidth, vh: innerHeight }; });
+    assert(r.w >= r.vw - 120 && Math.abs(r.h - (r.vh - 24)) <= 2, "carte trop petite : " + JSON.stringify(r));
+    await page.click("#mapMax");
+    const f = await page.evaluate(() => { const m = document.getElementById("map").getBoundingClientRect(); return { pos: getComputedStyle(document.getElementById("spotsGrid")).position, top: m.top, h: m.height, vh: innerHeight }; });
+    assert(f.pos === "fixed" && f.top <= 9 && f.h >= f.vh - 18, "plein écran : " + JSON.stringify(f));
+    await page.keyboard.press("Escape");
+    assert(await page.evaluate(() => !document.getElementById("spotsGrid").classList.contains("map-max")), "Échap ne quitte pas le plein écran");
+  });
+
   await test("classement soaring : bouton, tri, fiche, mémorisation", async () => {
     await page.click('#rankMode [data-mode="soar"]');
     const t = await page.evaluate(() => ({ th: document.getElementById("th2").textContent, pressed: document.querySelector('#rankMode [data-mode="soar"]').getAttribute("aria-pressed"),
