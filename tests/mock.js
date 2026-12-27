@@ -50,7 +50,7 @@ function forecast(lat, lon, model) {
 const ign = (lat, lon) => Math.round(1500 + (lat - 45.70) * 111200 * 0.5);
 
 async function install(page, opts = {}) {
-  const calls = { om: [], kk7: [] };
+  const calls = { om: [], kk7: [], wmts: [], bra: [] };
   const leaflet = opts.leafletDir;
   await page.route("**/*", async route => {
     const url = route.request().url(), u = new URL(url);
@@ -74,6 +74,17 @@ async function install(page, opts = {}) {
     if (u.hostname === "www.data.gouv.fr" || u.hostname === "static.data.gouv.fr") {
       if (url.includes("4375c95d")) return json(JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "terrains.json"), "utf8")));
       return json([]);
+    }
+    if (u.hostname === "data.geopf.fr" && u.pathname === "/wmts") { calls.wmts.push(u.searchParams.get("LAYER")); return route.fulfill({ status: 200, contentType: "image/png", body: PNG }); }
+    if (u.hostname === "public-api.meteofrance.fr" && u.pathname.startsWith("/public/DPBRA/v1/massif/BRA")) {
+      if (!route.request().headers()["apikey"]) return json({ code: "900902", message: "Missing Credentials", description: "Invalid Credentials" }, 401);
+      const id = +u.searchParams.get("id-massif"); calls.bra.push(id + ":" + u.searchParams.get("format"));
+      if (id === 4) return route.fulfill({ status: 404, body: "" }); // Bauges : pas de bulletin (hors saison)
+      if (u.searchParams.get("format") === "pdf") return route.fulfill({ status: 200, contentType: "application/pdf", headers: { "access-control-allow-origin": "*" }, body: "%PDF-1.4 simulé" });
+      const day = k => { const d = new Date(Date.now() + k * 864e5); return d.toISOString().slice(0, 10); };
+      const xml = fs.readFileSync(path.join(__dirname, "fixtures", "bra-exemple.xml"), "utf8").replace('ID="8" MASSIF="Belledonne"', `ID="${id}" MASSIF="MASSIF ${id}"`)
+        .replace(/2023-10-28/g, day(2)).replace(/2023-10-27/g, day(1)).replace(/2023-10-26/g, day(0)).replace(/2023-10-2[0-5]/g, day(-3));
+      return route.fulfill({ status: 200, contentType: "application/xml", headers: { "access-control-allow-origin": "*" }, body: xml });
     }
     if (u.hostname === "data.geopf.fr") {
       const la = (u.searchParams.get("lat") || "").split("|").map(Number), lo = (u.searchParams.get("lon") || "").split("|").map(Number);

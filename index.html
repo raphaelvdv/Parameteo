@@ -25,6 +25,8 @@
   --sc-good-bg:#d6eedf; --sc-good:#1f6b42; --sc-warn-bg:#fde2c6; --sc-warn:#8f4a05; --sc-bad-bg:#f9d4d0; --sc-bad:#a3241d;
   --th1:#f6c9de; --th2:#ec8fbb; --th3:#dc4f92; --th4:#a5145c; --th-ink:#3a0d24; --th-halo:#ffffff;
   --vig1:#2fb52d; --vig2:#f2e600; --vig3:#f7a401; --vig4:#e71919; --vig-ink:#13233a;
+  --bra1:#ccff66; --bra2:#ffff00; --bra3:#ff9900; --bra4:#ff0000; --bra5:#1b1b1b; --bra-ink:#13233a;
+  --sl1:#f1e70b; --sl2:#f86f21; --sl3:#e3035b; --sl4:#cb87ba;
   --f-display:"Archivo Narrow","Arial Narrow",Arial,sans-serif;
   --f-body:"Archivo","Segoe UI",Roboto,Arial,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -445,6 +447,49 @@ footer{padding:4px 2px 0}
 .spots-grid.map-max #map,.spots-grid.map-max .spots-side{height:calc(100dvh - 16px);max-height:none}
 .lf-max{width:34px;height:34px;display:grid;place-items:center;background:var(--surface);color:var(--ink);font:700 18px/1 var(--f-body);cursor:pointer;border-radius:4px;border:2px solid rgba(0,0,0,.2);background-clip:padding-box}
 .lf-max:hover{background:var(--tint)}
+
+/* Ski de rando : bulletin d'avalanche (échelle européenne, couleurs officielles) et carte des pentes IGN */
+.bra-body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.bra-grid{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:18px;align-items:start}
+@media (max-width:820px){.bra-grid{grid-template-columns:minmax(0,1fr)}}
+.bra-main{display:grid;gap:12px}
+.bra-top{display:flex;gap:12px;align-items:center}
+.bra-lvl{display:inline-grid;place-items:center;min-width:64px;height:64px;border-radius:12px;font:800 34px/1 var(--f-mono);color:var(--bra-ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.bra-lvl.sm{min-width:30px;height:26px;border-radius:7px;font-size:15px;padding:0 6px}
+.bra-l1{background:var(--bra1)}.bra-l2{background:var(--bra2)}.bra-l3{background:var(--bra3)}.bra-l4{background:var(--bra4);color:#fff}
+.bra-l5{background:repeating-linear-gradient(45deg,var(--bra5) 0 6px,var(--bra4) 6px 12px);color:#fff}
+.bra-top .t b{display:block;font:700 20px var(--f-display)}
+.bra-top .t span{font-size:13px;color:var(--muted)}
+.bra-split{display:grid;gap:6px;font-size:14px}
+.bra-split div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bra-rose{display:flex;gap:12px;align-items:center}
+.bra-rose svg{flex:none;width:96px;height:96px}
+.bra-rose p{margin:0;font-size:14px}
+.bra-txt{display:grid;gap:10px;font-size:14px;min-width:0}
+.bra-txt h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:2px}
+.bra-txt p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.bra-data{display:flex;flex-wrap:wrap;gap:16px 24px}
+.bra-data>div{flex:1 1 auto;min-width:0;max-width:100%}
+.bra-data h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.bra-data table{width:100%;border-collapse:collapse;font-size:13px}
+.bra-data td,.bra-data th{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.bra-data td:first-child,.bra-data th:first-child{text-align:left;font-family:var(--f-body)}
+.bra-data th{font-weight:600;color:var(--muted);font-family:var(--f-body)}
+.bra-hist{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
+.bra-hist div{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--muted)}
+.bra-fs{display:flex;gap:6px;align-items:flex-end;height:90px}
+.bra-fs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:11px;color:var(--muted);height:100%}
+.bra-fs i{display:block;width:100%;max-width:26px;background:var(--moist);border-radius:3px 3px 0 0;min-height:1px}
+.bra-fs b{font:600 11px var(--f-mono);color:var(--ink)}
+.bra-foot{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px}
+.rd-grid{display:grid;grid-template-columns:1fr minmax(240px,320px);gap:14px;margin-top:10px}
+.rd-map{height:max(420px,calc(100dvh - 200px));border-radius:var(--radius);overflow:hidden;background:var(--paper)}
+.rd-side{display:grid;gap:10px;align-content:start;font-size:14px}
+@media (max-width:820px){.rd-grid{grid-template-columns:1fr}.rd-map{height:max(380px,calc(100dvh - 160px))}}
+.rd-side .kv dd{white-space:nowrap}
+.sl-chip{display:inline-block;padding:1px 8px;border-radius:999px;font:700 12px var(--f-display);color:var(--bra-ink);background:var(--rule)}
+.sl-1{background:var(--sl1)}.sl-2{background:var(--sl2)}.sl-3{background:var(--sl3);color:#fff}.sl-4{background:var(--sl4)}
+.slleg .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -493,7 +538,7 @@ footer{padding:4px 2px 0}
   <dialog id="camView" class="camview" aria-labelledby="cvT"><div class="cv-h"><b id="cvT">Webcam</b><a id="cvLink" href="#" target="_blank" rel="noopener">Ouvrir ↗</a><button type="button" class="sm" id="cvX">Fermer</button></div><div class="cv-b" id="cvB"></div></dialog>
   <dialog id="rules" aria-labelledby="rules-t"><div class="rules-h"><h2 id="rules-t">Paramètres : règles de notation</h2><button type="button" class="ghost sm" id="rulesX">Fermer</button></div><div class="rules-key"><label for="mfKey">Clé API Météo-France (vigilance)</label>
     <div class="row" style="align-items:center"><input id="mfKey" type="password" autocomplete="off" spellcheck="false" placeholder="Collez votre clé ici"><button type="button" class="sm" id="mfKeySave">Enregistrer</button><button type="button" class="quiet sm" id="mfKeyDel">Effacer</button></div>
-    <p class="note">Pour afficher la vigilance : créez un compte gratuit sur <a href="https://portail-api.meteofrance.fr" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, abonnez-vous à l'API « Bulletin Vigilance » et générez une clé (« API Key »). Elle est gardée <b>uniquement dans ce navigateur</b> et n'est envoyée qu'à Météo-France.</p><p class="msg" id="mfKeyMsg" hidden></p>
+    <p class="note">Pour afficher la vigilance : créez un compte gratuit sur <a href="https://portail-api.meteofrance.fr" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, abonnez-vous à l'API « Bulletin Vigilance » (et, pour l'onglet Ski de rando, à l'API des bulletins d'avalanche « DonneesPubliquesBRA ») et générez une clé (« API Key »). Elle est gardée <b>uniquement dans ce navigateur</b> et n'est envoyée qu'à Météo-France.</p><p class="msg" id="mfKeyMsg" hidden></p>
     <label for="wcKey" style="margin-top:12px;display:block">Clé API Windy (webcams sur la carte)</label>
     <div class="row" style="align-items:center"><input id="wcKey" type="password" autocomplete="off" spellcheck="false" placeholder="Collez votre clé ici"><button type="button" class="sm" id="wcKeySave">Enregistrer</button><button type="button" class="quiet sm" id="wcKeyDel">Effacer</button></div>
     <p class="note">Pour afficher les webcams : créez un compte gratuit sur <a href="https://api.windy.com/keys" target="_blank" rel="noopener">api.windy.com/keys</a> et générez une clé pour l'API « Webcams ». Elle est gardée <b>uniquement dans ce navigateur</b> et n'est envoyée qu'à Windy. Sans clé, les fiches affichent seulement les webcams citées par la FFVL.</p><p class="msg" id="wcKeyMsg" hidden></p></div>
@@ -503,6 +548,7 @@ footer{padding:4px 2px 0}
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-situation" aria-controls="pane-situation" aria-selected="true">Situation générale</button>
       <button type="button" role="tab" id="tab-voler" aria-controls="pane-voler" aria-selected="false">Où voler</button>
+      <button type="button" role="tab" id="tab-rando" aria-controls="pane-rando" aria-selected="false">Ski de rando</button>
     </nav>
     <form class="searchbar" id="locForm" role="search">
       <label for="city" class="sr">Lieu</label>
@@ -769,6 +815,21 @@ footer{padding:4px 2px 0}
     <div class="tablewrap" style="margin-top:8px">
       <table id="tbl"><thead><tr><th title="Pression">p (hPa)</th><th title="Altitude au-dessus de la mer">Alt. (m)</th><th title="Température de l'air">T (°C)</th><th title="Point de rosée">Td (°C)</th><th title="Humidité relative">HR (%)</th><th title="Température potentielle">θ (°C)</th><th title="Température pseudo-adiabatique potentielle du thermomètre mouillé">θ'w (°C)</th><th title="Rapport de mélange : g de vapeur par kg d'air sec">r (g/kg)</th><th title="Direction d'où vient le vent, vitesse en nœuds">Vent</th></tr></thead><tbody></tbody></table>
     </div>
+  </section>
+  </div>
+
+  <div class="pane" id="pane-rando" role="tabpanel" aria-labelledby="tab-rando" hidden>
+  <section class="panel" id="bra" aria-labelledby="bra-h">
+    <div class="sec-h"><div><div class="kick">Bulletin d'estimation du risque d'avalanche</div><h2 id="bra-h" class="situ-t">Massif du lieu choisi</h2></div><span class="sub" id="braWhen"></span></div>
+    <div id="braBody" class="bra-body"><p class="note">Choisissez un lieu en montagne pour afficher le bulletin de son massif.</p></div>
+  </section>
+  <section class="panel" id="rdCarte" aria-labelledby="rd-h">
+    <div class="sec-h"><div><div class="kick">Carte des pentes IGN</div><h2 id="rd-h" class="situ-t">Pentes, exposition et altitude</h2></div></div>
+    <div class="rd-grid">
+      <div id="rdMap" class="rd-map" role="region" aria-label="Carte des pentes"></div>
+      <div class="rd-side" id="rdPoint" aria-live="polite"><p class="note">Touchez la carte pour connaître la pente, l'exposition et l'altitude d'un point, et le niveau de risque du bulletin à cette altitude.</p></div>
+    </div>
+    <p class="note" style="margin-top:10px">Pentes calculées par l'IGN à partir du relief LiDAR (couleurs à partir de 30°). Le danger d'avalanche ne dépend pas que de la pente sous vos skis : regardez aussi les pentes au-dessus de vous et autour. Ces informations ne remplacent ni le bulletin complet, ni l'observation du terrain, ni la formation et le matériel de sécurité (DVA, pelle, sonde).</p>
   </section>
   </div>
 
@@ -1349,7 +1410,8 @@ async function searchCity() {
 function pickPreset() { const o = $("preset").selectedOptions[0]; if (!o || !o.value) return;
   const [a, b] = o.value.split(","); $("lat").value = (+a).toFixed(2); $("lon").value = (+b).toFixed(2);
   S.place = o.dataset.name || o.textContent; SP.here = false; SP.posNote = ""; updateLink(); showPlace(); tryFetch(); searchSpots(); }
-function showPlace() { $("placeNow").textContent = S.place ? `Lieu : ${S.place} (${(+$("lat").value).toFixed(2)}, ${(+$("lon").value).toFixed(2)})` : ""; }
+function showPlace() { if (!$("pane-rando").hidden) { renderBra(); rdShow(); } // bulletin demandé seulement si l'onglet Ski de rando est affiché
+  $("placeNow").textContent = S.place ? `Lieu : ${S.place} (${(+$("lat").value).toFixed(2)}, ${(+$("lon").value).toFixed(2)})` : ""; }
 $("locForm").addEventListener("submit", e => { e.preventDefault(); searchCity(); });
 $("geoBtn").addEventListener("click", () => {
   if (!navigator.geolocation) { msg("Géolocalisation indisponible dans ce navigateur.", "err"); return; }
@@ -1964,6 +2026,8 @@ const RULES = Object.freeze({
   models: { ceil: 500, wind: 10, deco: 25 },
   trend: { hours: [10, 18], rainHours: [8, 20], flux: [30, 50], rain: [0.5, 3], low: 80, midHigh: 120 },
   cams: { refresh: 5, nearKm: 5, nearMax: 3, nightEl: -4 },
+  // Ski de rando : bulletin d'avalanche (BERA) gardé braTtl min ; massif le plus proche retenu à moins de nearKm ; pente d'un point par la méthode de Horn (grille 3 × 3, pas de grid m) ; classes de pente de la carte IGN
+  rando: { braTtl: 30, nearKm: 15, grid: 10, steep: [30, 35, 40, 45] },
   calib: { siteKm: 1, radius: 5, maxOffset: 300, ok: 150, warn: 400, minN: 10, recentDays: 85 },
   clouds: { sat: 1.5, maxBase: 6000, margin: 50, near: 2500, lowBase: 300, partial: 50, veil: 100, invDepth: 400, invLapse: -2, deep: 2500, front: 120,
     thin: 500, cuTol: 400, lowOpen: 40, dayEnd: 19, burnBase: 1500, burnTol: 0.5 }
@@ -3099,6 +3163,10 @@ function rulesHtml() {
   ${tbl([[`Déco retenu : déco FFVL à moins de ${RULES.calib.siteKm} km du premier point de la trace`, "sinon le point de départ"], [`Altitude de la trace recalée sur celle du déco (écart limité à ${RULES.calib.maxOffset} m)`, "corrige GPS et baromètre"],
     [`Plafond atteint : altitude maximale (lissée) à moins de ${RULES.calib.radius} km du déco`, "comparé au plafond prévu à l'heure de ce maximum"], [`Écart ≤ ${RULES.calib.ok} m / ≤ ${RULES.calib.warn} m`, "vert / orange (sinon rouge)"],
     [`Vols de plus de ${RULES.calib.recentDays} jours`, "archives Open-Meteo (historical-forecast-api)"], [`Conclusion sur l'écart médian`, `à partir de ${RULES.calib.minN} vols`]])}
+  <h3>Ski de rando</h3>
+  <p>Aucune note n'est calculée pour le ski de randonnée : l'onglet affiche le bulletin officiel de Météo-France sans le modifier, et la pente mesurée sur le relief IGN.</p>
+  ${tbl([["Bulletin d'estimation du risque d'avalanche (Météo-France)", `gardé ${RULES.rando.braTtl} min`], ["Massif du lieu", `contour Météo-France ; à défaut, massif le plus proche à moins de ${RULES.rando.nearKm} km`],
+    ["Pente d'un point touché", `relief IGN RGE ALTI, 9 points espacés de ${RULES.rando.grid} m (méthode de Horn)`], ["Classes de la carte des pentes IGN", RULES.rando.steep.map((v, k, a) => k < a.length - 1 ? `${v}–${a[k + 1]}°` : `≥ ${v}°`).join(" · ")]])}
   <h3>Données et mises à jour</h3>
   <p>Open-Meteo est gratuit sans clé, avec un quota par connexion Internet (environ 600 appels par minute, 5 000 par heure, 10 000 par jour). Une recherche de sites compte pour un appel par déco (davantage avec beaucoup de variables), la carte des fronts pour ~300. Les prévisions déjà téléchargées sont réutilisées pendant 1 h. Consommation estimée aujourd'hui dans ce navigateur : <b>${omUseToday().toLocaleString("fr-FR")}</b> appels.</p>
   ${tbl([["Prévision", "Météo-France AROME / ARPEGE via Open-Meteo, gardée 1 h par point"], ["Carte des fronts", "gardée 6 h"], ["Terrains FFVL (data.gouv.fr)", "gardés 24 h"], ["Terrain IGN RGE ALTI (data.geopf.fr)", "gardé dans le navigateur"], ["Liste des balises FFVL", "gardée 24 h"],
@@ -3374,13 +3442,14 @@ new ResizeObserver(() => drawTrend()).observe($("trCv"));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => drawTrend());
 
 // ---------- Onglets ----------
-const TABS = ["situation", "voler"];
+const TABS = ["situation", "voler", "rando"];
 function switchTab(name, save = true) {
   if (!TABS.includes(name)) name = "situation";
   TABS.forEach(t => { const on = t === name; $("tab-" + t).setAttribute("aria-selected", String(on)); $("tab-" + t).tabIndex = on ? 0 : -1; $("pane-" + t).hidden = !on; });
   if (save) { try { localStorage.setItem("emagramme-tab", name); } catch {} if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name); }
   setTimeout(() => {
     if (name === "voler") { draw(); if (SP.map) { SP.map.invalidateSize(); if (SP.center && !SP.visFit) { SP.map.fitBounds(L.latLng(SP.center.lat, SP.center.lon).toBounds(SP.center.r * 2000), { padding: [10, 10] }); SP.visFit = true; } declutter(); } }
+    if (name === "rando") { rdShow(); if (BRA.for !== `${+$("lat").value},${+$("lon").value}`) renderBra(); }
     if (name === "situation") { if (S.dataset) renderSituation(); if (FR.map) { FR.map.invalidateSize(); if (!FR.visFit) { FR.map.fitBounds([[FRG.lat0 + 1, FRG.lon0 + 1], [FRG.lat1 - 1, FRG.lon1 - 1]]); FR.visFit = true; } } else loadSynoptic(); }
   }, 30);
 }
@@ -3604,13 +3673,14 @@ async function renderVigi(force) {
 // Diagnostic de la clé Météo-France (jeton JWT : date d'expiration et API souscrites, lus localement sans rien envoyer)
 function mfKeyInfo(k) { try { const p = JSON.parse(decodeURIComponent(escape(atob(k.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); const apis = (p.subscribedAPIs || []).map(a => a.name || a.context || "").filter(Boolean);
   return { exp: p.exp ? p.exp * 1000 : null, apis }; } catch { return null; } }
-function mfWhy(err) {
-  const m = String(err || ""), I = VIG.key ? mfKeyInfo(VIG.key) : null, L = [];
+function mfWhy(err, api = "vig") {
+  const m = String(err || ""), I = VIG.key ? mfKeyInfo(VIG.key) : null, L = [], bra = api === "bra";
+  const lab = bra ? "l'API des bulletins d'avalanche (« DonneesPubliquesBRA »)" : "l'API « Bulletin Vigilance »", re = bra ? /bra|avalanche/i : /vigilance/i;
   if (I && I.exp && I.exp < Date.now()) L.push(`votre clé a expiré le ${new Date(I.exp).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })} : générez-en une nouvelle sur le portail Météo-France en choisissant une longue durée de validité`);
-  else if (I && I.apis.length && !I.apis.some(a => /vigilance/i.test(a))) L.push(`la clé n'est pas abonnée à l'API « Bulletin Vigilance » (API souscrites : ${I.apis.join(", ")})`);
+  else if (I && I.apis.length && !I.apis.some(a => re.test(a))) L.push(`la clé n'est pas abonnée à ${lab} (API souscrites : ${I.apis.join(", ")})`);
   else if (/900901|invalid credentials/i.test(m)) L.push("clé invalide ou expirée : générez-en une nouvelle sur le portail Météo-France");
   else if (/900902|missing credentials/i.test(m)) L.push("clé absente");
-  else if (/900908|forbidden/i.test(m)) L.push("la clé n'a pas accès à l'API « Bulletin Vigilance » : vérifiez l'abonnement sur le portail");
+  else if (/900908|forbidden/i.test(m)) L.push(`la clé n'a pas accès à ${lab} : vérifiez l'abonnement sur le portail`);
   else if (/900900|unclassified authentication/i.test(m)) L.push("clé mal copiée (format non reconnu) : recopiez-la en entier, sans espace");
   else if (/900800|429|throttl/i.test(m)) L.push("trop de requêtes : réessayez dans une minute");
   if (I && I.exp && I.exp >= Date.now() && !L.length) L.push(`la clé est valable jusqu'au ${new Date(I.exp).toLocaleDateString("fr-FR", { dateStyle: "long" })}`);
@@ -3619,10 +3689,10 @@ function vigKeyMsg(t, k) { const m = $("mfKeyMsg"); m.hidden = !t; m.className =
 $("mfKey").value = VIG.key;
 $("mfKeySave").addEventListener("click", async () => { VIG.key = $("mfKey").value.trim(); VIG.data = null;
   try { VIG.key ? localStorage.setItem("emagramme-mf-key", VIG.key) : localStorage.removeItem("emagramme-mf-key"); } catch {}
-  if (!VIG.key) { vigKeyMsg(""); renderVigi(); return; }
+  if (!VIG.key) { vigKeyMsg(""); renderVigi(); BRA.cache = {}; BRA.for = ""; if (!$("pane-rando").hidden) renderBra(); return; }
   vigKeyMsg("Vérification de la clé…");
   try { await vigData(true); vigKeyMsg("Clé valide : la vigilance s'affiche dans l'onglet Situation générale.", "ok"); } catch (e) { const w = mfWhy(e.message); vigKeyMsg("Clé refusée : " + (w ? w + ". " : "") + "(" + e.message + ")", "err"); }
-  renderVigi(); });
+  renderVigi(); BRA.cache = {}; BRA.for = ""; if (!$("pane-rando").hidden) renderBra(); });
 $("wcKey").value = WC.key;
 function wcKeyMsg(t, k) { const m = $("wcKeyMsg"); m.hidden = !t; m.className = "msg " + (k || ""); m.textContent = t || ""; }
 $("wcKeySave").addEventListener("click", async () => { WC.key = $("wcKey").value.trim(); WC.for = "";
@@ -3632,8 +3702,257 @@ $("wcKeySave").addEventListener("click", async () => { WC.key = $("wcKey").value
   wcKeyMsg("Vérification…"); const t = await loadWebcams(true); wcKeyMsg(WC.err ? "Échec : " + WC.err + "." : "Clé enregistrée : " + t, WC.err ? "err" : "ok"); if (!WC.err && SP.data.length) scoreAll(); });
 $("wcKeyDel").addEventListener("click", () => { WC.key = ""; WC.list = []; $("wcKey").value = ""; try { localStorage.removeItem("emagramme-windy-key"); } catch { } wcKeyMsg("Clé effacée.", "ok"); if (SP.data.length) scoreAll(); });
 $("camOn").addEventListener("change", async () => { if (!$("camOn").checked) WC.list = []; else await loadWebcams(true); if (SP.data.length) scoreAll(); });
-$("mfKeyDel").addEventListener("click", () => { VIG.key = ""; VIG.data = null; $("mfKey").value = ""; try { localStorage.removeItem("emagramme-mf-key"); } catch {} vigKeyMsg("Clé effacée.", "ok"); renderVigi(); });
+$("mfKeyDel").addEventListener("click", () => { VIG.key = ""; VIG.data = null; $("mfKey").value = ""; try { localStorage.removeItem("emagramme-mf-key"); } catch {} vigKeyMsg("Clé effacée.", "ok"); renderVigi(); BRA.cache = {}; BRA.for = ""; if (!$("pane-rando").hidden) renderBra(); });
 document.addEventListener("click", e => { if (e.target.closest("[data-open-rules]")) $("rulesBtn").click(); });
+
+// ---------- Ski de rando : bulletin d'avalanche (BERA) et carte des pentes IGN ----------
+// Contours des massifs des bulletins d'avalanche (Météo-France, liste-massifs, Licence Ouverte 2.0), simplifiés : [code, nom, chaîne, "lon×1000,lat×1000,…"]
+const MASSIFS = [[1, "Chablais", "Alpes du Nord", "6879,46046,6852,46025,6825,45984,6809,45941,6753,45941,6729,45935,6691,45907,6666,45915,6646,45934,6632,45959,6628,45984,6604,46030,6567,46066,6520,46090,6438,46113,6339,46154,6319,46187,6326,46225,6342,46241,6464,46297,6571,46374,6598,46385,6661,46402,6713,46404,6808,46389,6808,46375,6778,46362,6775,46352,6802,46320,6832,46308,6848,46288,6861,46290,6869,46278,6857,46250,6841,46245,6823,46224,6810,46198,6811,46179,6794,46153,6800,46137,6819,46129,6846,46131,6852,46124,6901,46122,6888,46094,6898,46081,6873,46049,6879,46046"],
+[2, "Aravis", "Alpes du Nord", "6564,46067,6604,46030,6628,45984,6632,45959,6646,45934,6666,45915,6624,45869,6575,45839,6542,45833,6516,45820,6493,45801,6471,45764,6454,45753,6429,45753,6379,45703,6369,45685,6345,45659,6324,45667,6266,45721,6258,45739,6213,45781,6179,45849,6165,45891,6173,45939,6194,45977,6292,46028,6399,46054,6564,46067"],
+[3, "Mont-Blanc", "Alpes du Nord", "6804,45788,6744,45762,6739,45750,6711,45756,6673,45779,6661,45793,6599,45808,6516,45820,6542,45833,6575,45839,6599,45852,6624,45869,6666,45915,6691,45907,6729,45935,6753,45941,6809,45941,6825,45984,6852,46025,6879,46046,6895,46043,6929,46065,6941,46062,6967,46029,6986,46018,6990,46003,7011,45999,7025,45976,7014,45972,7019,45960,7041,45951,7046,45922,7008,45899,6996,45869,6953,45859,6945,45845,6893,45843,6885,45848,6873,45827,6847,45843,6819,45836,6809,45814,6816,45809,6804,45788"],
+[4, "Bauges", "Alpes du Nord", "6171,45870,6213,45781,6232,45759,6258,45739,6266,45721,6304,45684,6324,45667,6345,45659,6333,45638,6256,45586,6131,45524,6078,45482,5997,45453,5987,45481,5944,45530,5893,45577,5890,45608,5920,45664,5979,45716,6027,45771,6064,45821,6076,45851,6171,45870"],
+[5, "Beaufortain", "Alpes du Nord", "6739,45750,6728,45722,6723,45695,6731,45682,6774,45661,6788,45644,6782,45621,6738,45566,6717,45556,6631,45542,6601,45533,6579,45519,6552,45489,6548,45465,6527,45458,6516,45476,6474,45519,6458,45544,6433,45617,6408,45656,6355,45667,6379,45703,6429,45753,6454,45753,6471,45764,6493,45801,6516,45820,6599,45808,6661,45793,6673,45779,6711,45756,6739,45750"],
+[6, "Haute-Tarentaise", "Alpes du Nord", "7083,45470,7070,45433,7044,45385,7005,45354,6923,45305,6921,45363,6875,45442,6820,45501,6758,45554,6738,45566,6782,45621,6788,45644,6774,45661,6731,45682,6723,45695,6728,45722,6744,45762,6807,45789,6803,45778,6808,45747,6823,45740,6813,45726,6849,45691,6890,45676,6902,45680,6913,45676,6906,45663,6920,45652,6941,45646,6968,45655,7006,45639,6988,45618,6987,45582,7000,45575,7000,45530,7009,45520,7008,45505,7026,45496,7059,45494,7064,45486,7053,45477,7083,45470"],
+[7, "Chartreuse", "Alpes du Nord", "5987,45481,6000,45448,5965,45359,5944,45333,5932,45305,5866,45242,5838,45221,5795,45199,5753,45184,5713,45177,5623,45277,5593,45292,5586,45320,5600,45344,5653,45389,5724,45434,5767,45482,5768,45513,5787,45572,5826,45590,5891,45595,5893,45577,5944,45530,5987,45481"],
+[8, "Belledonne", "Alpes du Nord", "6200,45280,6184,45254,6170,45243,6108,45205,6043,45205,6029,45194,6028,45180,6042,45166,6049,45144,6038,45127,6022,45115,5971,45117,5952,45113,5894,45081,5874,45063,5827,45041,5763,45047,5740,45065,5715,45120,5730,45180,5795,45199,5838,45221,5894,45265,5932,45305,5944,45333,5965,45359,6000,45448,5997,45453,6078,45482,6131,45524,6162,45540,6196,45533,6227,45513,6204,45374,6200,45280"],
+[9, "Maurienne", "Alpes du Nord", "6613,45240,6633,45120,6632,45102,6585,45148,6568,45152,6497,45156,6387,45141,6308,45154,6236,45182,6213,45210,6200,45280,6204,45374,6227,45513,6196,45533,6162,45540,6224,45568,6284,45604,6333,45638,6345,45659,6374,45626,6369,45555,6346,45471,6343,45421,6350,45400,6368,45376,6399,45355,6426,45327,6506,45269,6561,45248,6589,45240,6613,45240"],
+[10, "Vanoise", "Alpes du Nord", "6738,45566,6758,45554,6820,45501,6875,45442,6921,45363,6923,45305,6843,45307,6795,45295,6731,45244,6589,45240,6529,45259,6482,45285,6368,45376,6350,45400,6343,45421,6346,45471,6369,45555,6374,45626,6345,45659,6355,45667,6408,45656,6433,45617,6458,45544,6474,45519,6516,45476,6527,45458,6548,45465,6552,45489,6579,45519,6601,45533,6631,45542,6717,45556,6738,45566"],
+[11, "Haute-Maurienne", "Alpes du Nord", "7118,45313,7141,45285,7139,45256,7125,45245,7110,45247,7076,45215,7051,45226,7027,45215,7003,45217,6963,45205,6968,45197,6954,45172,6897,45167,6889,45154,6899,45140,6861,45132,6774,45160,6744,45139,6713,45145,6682,45139,6675,45124,6633,45112,6613,45240,6731,45244,6747,45253,6779,45285,6795,45295,6818,45302,6843,45307,6918,45302,6977,45336,7044,45385,7070,45433,7083,45470,7108,45466,7105,45456,7120,45435,7164,45424,7190,45406,7173,45385,7168,45359,7142,45351,7144,45331,7120,45330,7118,45313"],
+[12, "Grandes-Rousses", "Alpes du Nord", "6497,45156,6486,45148,6456,45107,6440,45073,6425,45026,6286,45038,6194,45036,6103,45043,6070,45027,6045,45027,6031,45038,6011,45105,5998,45114,6022,45115,6038,45127,6049,45144,6042,45166,6028,45180,6029,45194,6043,45205,6108,45205,6170,45243,6184,45254,6200,45280,6213,45210,6224,45193,6257,45171,6330,45148,6387,45141,6497,45156"],
+[13, "Thabor", "Alpes du Sud", "6585,45148,6636,45102,6675,45023,6748,45017,6755,44999,6740,44995,6741,44991,6753,44985,6771,44965,6753,44945,6757,44914,6675,44905,6643,44898,6624,44886,6558,44929,6502,44978,6427,45034,6456,45107,6486,45148,6497,45156,6585,45148"],
+[14, "Vercors", "Alpes du Nord", "5730,45180,5715,45120,5680,45090,5666,45064,5630,44954,5619,44831,5622,44796,5612,44783,5595,44774,5580,44755,5526,44722,5467,44710,5446,44727,5437,44747,5439,44767,5436,44788,5409,44816,5351,44819,5327,44825,5322,44859,5300,44865,5277,44862,5257,44853,5253,44869,5259,44936,5275,44976,5298,45070,5327,45108,5361,45140,5464,45199,5542,45282,5593,45292,5623,45277,5713,45177,5730,45180"],
+[15, "Oisans", "Alpes du Nord", "5998,45114,6011,45105,6031,45038,6045,45027,6070,45027,6103,45043,6194,45036,6286,45038,6425,45026,6380,44982,6361,44931,6319,44877,6267,44830,6233,44823,6193,44823,6146,44811,6079,44779,6031,44780,5993,44796,5959,44817,5881,44833,5814,44854,5691,44873,5621,44878,5630,44954,5653,45033,5680,45090,5715,45120,5740,45065,5763,45047,5827,45041,5874,45063,5894,45081,5952,45113,5971,45117,5998,45114"],
+[16, "Pelvoux", "Alpes du Sud", "6624,44886,6577,44856,6569,44844,6557,44789,6569,44755,6455,44631,6437,44618,6399,44690,6375,44752,6337,44820,6319,44877,6361,44931,6380,44982,6401,44998,6427,45034,6502,44978,6558,44929,6624,44886"],
+[17, "Queyras", "Alpes du Sud", "6751,44912,6777,44903,6843,44862,6888,44849,6917,44847,6938,44864,7008,44842,7027,44822,7005,44790,7028,44771,7036,44724,7073,44713,7087,44681,7079,44678,7036,44692,7008,44687,6998,44691,6967,44679,6955,44656,6811,44655,6685,44663,6633,44672,6606,44682,6577,44734,6559,44776,6557,44789,6569,44844,6577,44856,6643,44898,6726,44912,6751,44912"],
+[18, "Devoluy", "Alpes du Sud", "5993,44796,6057,44698,6083,44669,6183,44584,6117,44579,6058,44562,6039,44550,5970,44549,5902,44557,5872,44555,5854,44543,5794,44535,5706,44578,5667,44612,5627,44687,5628,44775,5619,44831,5621,44878,5691,44873,5814,44854,5881,44833,5959,44817,5993,44796"],
+[19, "Champsaur", "Alpes du Sud", "6437,44618,6349,44594,6311,44592,6248,44558,6223,44550,6083,44669,6042,44716,5993,44796,6031,44780,6079,44779,6146,44811,6193,44823,6233,44823,6267,44830,6319,44877,6337,44820,6375,44752,6399,44690,6437,44618"],
+[20, "Embrunnais Parpaillon", "Alpes du Sud", "6633,44672,6794,44655,6860,44656,6638,44567,6610,44503,6577,44454,6558,44445,6422,44468,6337,44476,6290,44471,6259,44455,6223,44533,6223,44550,6248,44558,6311,44592,6349,44594,6437,44618,6455,44631,6569,44755,6606,44682,6633,44672"],
+[21, "Ubaye", "Alpes du Sud", "6955,44656,6972,44621,6940,44599,6937,44573,6860,44530,6863,44506,6878,44489,6913,44467,6919,44448,6947,44439,6949,44428,6903,44419,6894,44361,6821,44355,6802,44338,6791,44319,6764,44304,6596,44292,6429,44321,6380,44354,6259,44455,6290,44471,6337,44476,6422,44468,6558,44445,6577,44454,6610,44503,6638,44567,6656,44577,6737,44605,6860,44656,6955,44656"],
+[22, "Haut-Var Haut-Verdon", "Alpes du Sud", "7106,44116,7120,44057,7129,44037,7145,44017,7151,43995,7154,43969,7143,43947,7110,43943,7070,43944,6687,43980,6662,43994,6625,44028,6531,44067,6481,44100,6450,44113,6479,44148,6487,44173,6490,44220,6476,44261,6457,44280,6445,44303,6429,44321,6596,44292,6764,44304,6774,44309,6809,44301,6893,44264,7000,44191,7038,44184,7075,44168,7106,44116"],
+[23, "Mercantour", "Alpes du Sud", "7113,44089,7106,44116,7075,44168,7038,44184,7000,44191,6893,44264,6838,44291,6774,44309,6791,44319,6802,44338,6821,44355,6895,44360,6966,44313,6963,44294,7002,44281,7006,44244,7023,44231,7035,44232,7042,44223,7078,44232,7145,44201,7197,44199,7200,44186,7224,44168,7242,44174,7265,44148,7346,44146,7361,44117,7432,44115,7437,44129,7568,44153,7621,44147,7634,44161,7638,44178,7686,44174,7675,44117,7687,44112,7723,44080,7706,44040,7666,44026,7667,44010,7675,43997,7656,43982,7582,43985,7491,43995,7209,44046,7172,44058,7113,44089"],
+[40, "Cinto Rotondo", "Corse", "9152,42153,9096,42097,9042,42076,8891,42206,8822,42249,8779,42269,8799,42404,8817,42444,8864,42504,8935,42550,8944,42553,8968,42549,8985,42555,9008,42553,9130,42520,9099,42478,9095,42465,9125,42439,9096,42407,9084,42379,9113,42359,9138,42350,9130,42326,9108,42303,9106,42291,9120,42281,9156,42275,9160,42261,9162,42245,9152,42153"],
+[41, "Renoso Incudine", "Corse", "9143,42144,9205,42169,9220,42170,9254,42159,9273,42130,9274,42109,9256,42005,9256,41966,9260,41906,9282,41865,9270,41815,9242,41759,9228,41700,9203,41715,9159,41762,9096,41769,9083,41781,9065,41854,9088,41883,9140,41932,9128,41934,9102,41923,9055,41916,9026,41974,9030,41997,9048,42014,9017,42053,9021,42064,9027,42073,9096,42097,9143,42144"],
+[64, "Pays-Basque", "Pyrenees", "-1270,43119,-1249,43127,-1166,43131,-1146,43120,-1121,43126,-1070,43157,-1043,43157,-968,43147,-942,43140,-918,43127,-886,43097,-876,43076,-834,43044,-779,43035,-696,43056,-680,43065,-698,43007,-723,42976,-747,42959,-753,42967,-766,42969,-789,42964,-812,42951,-865,42951,-897,42956,-910,42964,-924,42955,-943,42954,-997,42976,-1015,42993,-1072,42998,-1084,43004,-1084,43011,-1112,43022,-1139,43008,-1146,43025,-1174,43038,-1184,43034,-1212,43051,-1231,43055,-1247,43042,-1262,43044,-1272,43055,-1308,43071,-1294,43100,-1270,43119"],
+[65, "Aspe Ossau", "Pyrenees", "-747,42959,-723,42976,-698,43007,-670,43095,-623,43115,-568,43117,-546,43107,-418,43084,-292,43080,-266,43074,-260,43058,-256,43025,-261,43012,-288,43006,-292,42992,-290,42961,-279,42939,-285,42930,-298,42931,-313,42919,-327,42917,-307,42869,-311,42853,-326,42835,-349,42835,-384,42801,-411,42807,-441,42797,-495,42819,-501,42828,-524,42811,-527,42795,-544,42791,-554,42779,-568,42781,-570,42791,-566,42804,-574,42807,-592,42804,-600,42806,-602,42830,-622,42840,-636,42853,-656,42859,-663,42871,-679,42883,-698,42880,-723,42890,-731,42898,-735,42912,-726,42920,-731,42939,-747,42959"],
+[66, "Haute-Bigorre", "Pyrenees", "-313,42849,-307,42869,-327,42917,-313,42919,-298,42931,-285,42930,-279,42939,-290,42961,-292,42992,-288,43006,-261,43012,-256,43025,-260,43038,-241,43040,-224,43034,-181,43052,-197,43059,-199,43066,-182,43095,-154,43095,-107,43082,-58,43062,-5,43050,85,43040,197,43036,340,43001,368,43000,362,42985,359,42930,349,42894,329,42839,311,42808,278,42792,229,42785,212,42778,196,42732,176,42736,159,42724,137,42722,133,42716,115,42711,89,42717,57,42698,16,42701,14,42694,3,42687,-11,42685,-58,42693,-63,42699,-68,42716,-106,42722,-123,42751,-149,42771,-159,42796,-183,42787,-236,42808,-243,42823,-256,42820,-275,42830,-278,42836,-305,42841,-313,42849"],
+[67, "Aure Louron", "Pyrenees", "196,42732,212,42778,229,42785,278,42792,311,42808,329,42839,349,42894,359,42930,362,42985,368,43000,403,43003,425,43013,452,43017,478,43016,550,42998,597,42969,638,42950,600,42928,576,42871,562,42861,547,42865,534,42861,526,42868,504,42869,499,42875,477,42878,472,42869,473,42859,460,42852,468,42847,459,42827,458,42808,463,42805,463,42790,455,42771,463,42760,462,42739,451,42733,482,42712,483,42706,478,42700,463,42694,426,42691,396,42700,393,42713,374,42715,360,42724,345,42711,328,42705,321,42685,296,42675,266,42693,267,42703,260,42716,224,42719,196,42732"],
+[68, "Luchonnais", "Pyrenees", "729,42856,708,42861,678,42855,679,42848,659,42839,670,42825,665,42815,670,42804,645,42783,664,42775,642,42755,660,42752,676,42727,675,42717,680,42708,673,42691,622,42696,597,42706,588,42695,530,42703,516,42692,493,42693,478,42700,483,42706,482,42712,451,42733,462,42739,463,42760,455,42771,463,42790,463,42805,458,42808,459,42827,468,42847,460,42852,473,42859,472,42869,477,42878,499,42875,504,42869,526,42868,534,42861,547,42865,562,42861,576,42871,600,42928,638,42950,711,42892,725,42877,729,42856"],
+[69, "Couserans", "Pyrenees", "1388,42697,1355,42700,1352,42706,1357,42719,1335,42724,1309,42718,1256,42715,1229,42728,1174,42709,1165,42710,1135,42727,1129,42755,1079,42788,1073,42783,1049,42782,1006,42791,984,42787,960,42806,926,42790,858,42826,835,42828,801,42841,779,42836,740,42848,729,42856,725,42877,711,42892,638,42950,673,42975,761,42973,832,42978,932,42968,971,42981,999,42983,1174,42939,1556,42924,1608,42911,1619,42892,1618,42874,1604,42836,1570,42791,1541,42777,1466,42759,1459,42744,1427,42716,1388,42697"],
+[70, "Haute-Ariege", "Pyrenees", "1786,42574,1778,42582,1764,42581,1728,42590,1726,42596,1738,42611,1737,42618,1714,42615,1683,42625,1660,42620,1635,42629,1603,42626,1583,42635,1575,42648,1549,42656,1506,42645,1494,42653,1480,42651,1471,42635,1474,42611,1458,42604,1439,42604,1422,42625,1413,42653,1390,42670,1388,42687,1373,42695,1388,42697,1427,42716,1459,42744,1466,42759,1541,42777,1570,42791,1604,42836,1609,42822,1653,42795,1743,42765,1821,42722,1836,42657,1827,42620,1786,42574"],
+[72, "Orlu St-Barthelemy", "Pyrenees", "1786,42574,1827,42620,1836,42657,1821,42722,1743,42765,1653,42795,1609,42822,1604,42836,1648,42889,1667,42904,1690,42912,1758,42901,1845,42854,1913,42844,1996,42783,2086,42745,2091,42665,2047,42664,2043,42658,2023,42653,1998,42661,1973,42618,1950,42617,1934,42606,1911,42608,1900,42615,1890,42593,1873,42588,1874,42581,1838,42584,1800,42572,1786,42574"],
+[73, "Capcir Puymorens", "Pyrenees", "1941,42447,1934,42454,1918,42447,1887,42450,1878,42461,1856,42464,1831,42483,1805,42489,1768,42487,1747,42495,1732,42493,1724,42520,1733,42533,1740,42556,1751,42563,1770,42565,1786,42574,1800,42572,1838,42584,1874,42581,1873,42588,1890,42593,1900,42615,1911,42608,1934,42606,1950,42617,1973,42618,1998,42661,2023,42653,2043,42658,2047,42664,2091,42665,2133,42716,2169,42734,2254,42691,2360,42661,2383,42650,2407,42627,2413,42609,2410,42576,2177,42509,1981,42464,1941,42447"],
+[74, "Cerdagne Canigou", "Pyrenees", "2678,42409,2671,42388,2653,42384,2659,42380,2662,42366,2675,42356,2673,42342,2616,42346,2588,42357,2562,42357,2552,42343,2533,42334,2498,42343,2485,42340,2467,42360,2436,42375,2433,42392,2410,42392,2356,42404,2345,42414,2327,42417,2311,42428,2294,42423,2257,42438,2244,42429,2201,42417,2157,42423,2127,42410,2115,42395,2114,42382,2090,42374,2086,42364,2023,42355,2013,42349,1970,42377,1961,42393,1958,42424,1942,42431,1941,42447,1981,42464,2177,42509,2384,42569,2435,42581,2464,42580,2491,42577,2512,42568,2608,42509,2637,42478,2670,42425,2678,42409"]];
+const BRA_API = "https://public-api.meteofrance.fr/public/DPBRA/v1";
+const BRA = { cache: {}, m: null, b: null, for: "", map: null, mk: null, outline: null, pt: null, ptMk: null, mapFor: "" };
+const BRA_RISK = ["", "Faible", "Limité", "Marqué", "Fort", "Très fort"];
+const BRA_ASP = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], BRA_ASPFR = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+const BRA_NAME = { Devoluy: "Dévoluy", "Haute-Ariege": "Haute-Ariège", "Orlu St-Barthelemy": "Orlu St-Barthélemy" }, BRA_MTN = { Pyrenees: "Pyrénées" };
+const braName = m => BRA_NAME[m[1]] || m[1];
+function massifRings(m) { return m.rings ||= m[3].split(";").map(r => { const a = r.split(",").map(Number), o = []; for (let k = 0; k + 1 < a.length; k += 2) o.push([a[k] / 1000, a[k + 1] / 1000]); return o; }); }
+function inRing(x, y, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function ringKm(lat, lon, r) { const kx = 111.32 * Math.cos(lat * Math.PI / 180), ky = 110.57; let best = Infinity;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const ax = (r[j][0] - lon) * kx, ay = (r[j][1] - lat) * ky, bx = (r[i][0] - lon) * kx, by = (r[i][1] - lat) * ky, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0; best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy)); } return best; }
+// Massif du lieu : celui qui le contient, sinon le plus proche (retenu à moins de RULES.rando.nearKm)
+function massifAt(lat, lon) { let best = null;
+  for (const m of MASSIFS) { const rings = massifRings(m);
+    if (rings.some(r => inRing(lon, lat, r))) return { id: m[0], name: braName(m), mtn: BRA_MTN[m[2]] || m[2], rings, d: 0, raw: m };
+    const d = Math.min(...rings.map(r => ringKm(lat, lon, r))); if (!best || d < best.d) best = { id: m[0], name: braName(m), mtn: BRA_MTN[m[2]] || m[2], rings, d, raw: m }; }
+  if (best) best.far = best.d > RULES.rando.nearKm; return best; }
+// Page du massif sur meteofrance.com (la Corse n'a qu'une page commune)
+function braPage(m) { if (!m) return "https://meteofrance.com/meteo-montagne";
+  if (m.mtn === "Corse") return "https://meteofrance.com/meteo-montagne/corse/risques-avalanche";
+  return "https://meteofrance.com/meteo-montagne/" + m.raw[1].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+// Dates du bulletin : heure de Paris sans décalage → instant
+function parisDate(s) { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s || ""); if (!m) return null;
+  const utc = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+  const off = t => { try { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(t)), g = k => +p.find(x => x.type === k).value;
+    return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute")) - t; } catch { return 3600e3; } };
+  let t = utc; for (let k = 0; k < 2; k++) t = utc - off(t); return new Date(t); }
+const braDay = (s, o = { weekday: "short", day: "numeric", month: "short" }) => { const d = parisDate(s); return d ? d.toLocaleDateString("fr-FR", { ...o, timeZone: "Europe/Paris" }) : "—"; };
+const braWhen = s => { const d = parisDate(s); return d ? d.toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }) : "—"; };
+// Lecture du bulletin XML (descriptif technique Météo-France du 26/10/2023)
+function braParse(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror")) throw new Error("réponse illisible");
+  const root = doc.documentElement && doc.documentElement.nodeName === "BULLETINS_NEIGE_AVALANCHE" ? doc.documentElement : doc.querySelector("BULLETINS_NEIGE_AVALANCHE");
+  if (!root) return { none: true, msg: ((doc.documentElement && doc.documentElement.textContent) || "").trim().slice(0, 200) };
+  const A = (el, n) => { const v = el && el.getAttribute(n); return v == null || !v.trim() ? null : v.trim(); };
+  const T = (el, sel) => { const e = el && el.querySelector(sel), v = e && e.textContent.split(/\r?\n/).map(x => x.trim()).join("\n").trim(); return v || null; };
+  const N = v => v == null || v === "" || !isFinite(+v) ? null : +v, lv = v => { const n = N(v); return n >= 1 && n <= 5 ? n : null; };
+  const card = root.querySelector(":scope > CARTOUCHERISQUE"), r = card && card.querySelector(":scope > RISQUE"), pe = card && card.querySelector(":scope > PENTE");
+  const r1 = lv(A(r, "RISQUE1"));
+  if (!r1) return { none: true, msg: "bulletin sans niveau de risque (risque non évalué)", massif: A(root, "MASSIF") };
+  const B = { id: N(A(root, "ID")), massif: A(root, "MASSIF"), date: A(root, "DATEBULLETIN"), valid: A(root, "DATEVALIDITE") || T(root, ":scope > DateValidite"), amend: A(root, "AMENDEMENT") === "true",
+    r1, e1: lv(A(r, "EVOLURISQUE1")), r2: lv(A(r, "RISQUE2")), e2: lv(A(r, "EVOLURISQUE2")), alt: N(A(r, "ALTITUDE")), loc1: A(r, "LOC1"), loc2: A(r, "LOC2"), comment: A(r, "COMMENTAIRE"),
+    j2: lv(A(r, "RISQUEMAXIJ2")), j2date: A(r, "DATE_RISQUE_J2"), j2txt: T(card, ":scope > CommentaireRisqueJ2"),
+    aspects: BRA_ASP.filter(k => (A(pe, k) || "").toLowerCase() === "true"), aspTxt: A(pe, "COMMENTAIRE"),
+    naturel: T(card, ":scope > NATUREL"), accidentel: T(card, ":scope > ACCIDENTEL"), resume: T(card, ":scope > RESUME"),
+    stab: T(root, ":scope > STABILITE > TEXTE"), qual: T(root, ":scope > QUALITE > TEXTE") };
+  B.max = lv(A(r, "RISQUEMAXI")) || Math.max(...[B.r1, B.e1, B.r2, B.e2].filter(Boolean));
+  const en = root.querySelector(":scope > ENNEIGEMENT");
+  B.snow = en ? { date: A(en, "DATE"), limN: N(A(en, "LimiteNord")), limS: N(A(en, "LimiteSud")), levels: [...en.querySelectorAll(":scope > NIVEAU")].map(n => ({ alt: N(A(n, "ALTI")), n: N(A(n, "N")), s: N(A(n, "S")) })).filter(n => n.alt != null) } : null;
+  const nf = root.querySelector(":scope > NEIGEFRAICHE");
+  B.fresh = nf ? { alt: N(A(nf, "ALTITUDESS")), days: [...nf.querySelectorAll(":scope > NEIGE24H")].map(n => ({ date: A(n, "DATE"), min: N(A(n, "SS24Min")), max: N(A(n, "SS24Max")) })).filter(n => n.date) } : null;
+  const me = root.querySelector(":scope > METEO");
+  B.meteo = me ? { alt1: N(A(me, "ALTITUDEVENT1")), alt2: N(A(me, "ALTITUDEVENT2")), txt: T(me, ":scope > COMMENTAIRE"),
+    rows: [...me.querySelectorAll(":scope > ECHEANCE")].map(e => ({ date: A(e, "DATE"), ff1: N(A(e, "FF1")), dd1: A(e, "DD1"), ff2: N(A(e, "FF2")), dd2: A(e, "DD2"), iso0: N(A(e, "ISO0")), pn: N(A(e, "PLUIENEIGE")) })) } : null;
+  B.hist = [...root.querySelectorAll(":scope > BSH > RISQUES > RISQUE")].map(e => ({ date: A(e, "DATE"), max: lv(A(e, "RISQUEMAXI")) })).filter(h => h.date);
+  return B;
+}
+async function braGet(id, force) {
+  const c = BRA.cache[id]; if (!force && c && Date.now() - c.t < RULES.rando.braTtl * 60e3) return c.v;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000); let r, txt;
+  try { r = await fetch(`${BRA_API}/massif/BRA?id-massif=${id}&format=xml`, { headers: { apikey: VIG.key, accept: "application/xml" }, signal: ctl.signal }); txt = await r.text(); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "délai dépassé" : "accès bloqué (réseau ou autorisation du serveur)"); }
+  finally { clearTimeout(to); }
+  let v;
+  if (r.status === 204 || r.status === 404) v = { none: true, msg: "" };
+  else if (!r.ok) { let why = ""; try { const j = JSON.parse(txt); why = `HTTP ${r.status}${j.code ? " / " + j.code : ""} : ${j.description || j.message || ""}`; } catch { } throw new Error(why || `HTTP ${r.status}`); }
+  else v = braParse(txt);
+  BRA.cache[id] = { t: Date.now(), v }; return v;
+}
+// Niveau de risque du bulletin à une altitude donnée
+function braRiskAt(B, z) {
+  if (!B || B.none) return null;
+  if (B.r2 && B.alt != null && z != null) return z >= B.alt ? { r: B.r2, e: B.e2, band: `au-dessus de ${B.alt} m` } : { r: B.r1, e: B.e1, band: `au-dessous de ${B.alt} m` };
+  if (B.r2) return { r: Math.max(B.r1, B.r2), e: null, band: "selon le secteur du massif" };
+  return { r: B.r1, e: B.e1, band: "à toutes les altitudes" };
+}
+const braChip = (n, sm = true) => n ? `<span class="bra-lvl ${sm ? "sm " : ""}bra-l${n}" title="Risque ${n} : ${BRA_RISK[n].toLowerCase()}">${n}</span>` : "—";
+function braRose(asp) {
+  const on = new Set(asp), c = 48, R = 44, r0 = 14, rad = Math.PI / 180;
+  const sec = k => { const a0 = (k * 45 - 22.5 - 90) * rad, a1 = (k * 45 + 22.5 - 90) * rad, p = (a, rr) => `${(c + rr * Math.cos(a)).toFixed(1)},${(c + rr * Math.sin(a)).toFixed(1)}`;
+    return `<path d="M${p(a0, r0)} L${p(a0, R)} A${R},${R} 0 0 1 ${p(a1, R)} L${p(a1, r0)} A${r0},${r0} 0 0 0 ${p(a0, r0)}Z" fill="${on.has(BRA_ASP[k]) ? "var(--sc-bad)" : "var(--rule)"}" stroke="var(--surface)" stroke-width="1.5"/>`; };
+  return `<svg viewBox="0 0 96 96" role="img" aria-label="Pentes les plus dangereuses : ${asp.length ? asp.map(a => BRA_ASPFR[BRA_ASP.indexOf(a)]).join(", ") : "aucune précisée"}">${BRA_ASP.map((_, k) => sec(k)).join("")}
+    <text x="48" y="10" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)" dy="-1">N</text></svg>`;
+}
+function braHtml(B, m) {
+  const lvl = n => `${braChip(n)} <b>${BRA_RISK[n]}</b>`, evo = e => e ? ` <span class="sub">puis</span> ${braChip(e)}` : "";
+  const split = B.r2 && B.alt != null ? `<div><span class="sub">Au-dessus de ${B.alt} m</span> ${lvl(B.r2)}${evo(B.e2)}</div><div><span class="sub">Au-dessous de ${B.alt} m</span> ${lvl(B.r1)}${evo(B.e1)}</div>`
+    : B.r2 ? `<div><span class="sub">${esc(B.loc1 || "Secteur 1")}</span> ${lvl(B.r1)}${evo(B.e1)}</div><div><span class="sub">${esc(B.loc2 || "Secteur 2")}</span> ${lvl(B.r2)}${evo(B.e2)}</div>`
+    : `<div><span class="sub">Toutes altitudes</span> ${lvl(B.r1)}${evo(B.e1)}</div>`;
+  const aspFr = B.aspects.map(a => BRA_ASPFR[BRA_ASP.indexOf(a)]);
+  const stabT = B.stab ? B.stab.split("\n") : [];
+  const txt = [[stabT[0] || "Stabilité du manteau neigeux", stabT.slice(1).join("\n")], ["Départs spontanés", B.naturel], ["Déclenchements provoqués (skieurs)", B.accidentel], ["Qualité de la neige", B.qual]]
+    .filter(([, t]) => t).map(([h, t]) => `<div><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("") || `<p>${esc(B.resume || "")}</p>`;
+  const S = B.snow, F = B.fresh, M = B.meteo, fmax = F ? Math.max(10, ...F.days.map(d => d.max || 0)) : 10;
+  const data = [
+    S && S.levels.length ? `<div><h3>Enneigement${S.date ? ` (${braDay(S.date)})` : ""}</h3><div class="tablewrap"><table><thead><tr><th>Altitude</th><th>Nord</th><th>Sud</th></tr></thead><tbody>${S.levels.map(l => `<tr><td>${l.alt} m</td><td>${l.n ?? "—"} cm</td><td>${l.s ?? "—"} cm</td></tr>`).join("")}
+      <tr><td>Limite de l'enneigement</td><td>${S.limN ?? "—"} m</td><td>${S.limS ?? "—"} m</td></tr></tbody></table></div></div>` : "",
+    F && F.days.length ? `<div><h3>Neige fraîche à ${F.alt ?? "?"} m (cm en 24 h)</h3><div class="bra-fs">${F.days.map(d => `<div title="${esc(braDay(d.date))} : ${d.min ?? "?"} à ${d.max ?? "?"} cm"><b>${d.max ? (d.min && d.min !== d.max ? `${d.min}-${d.max}` : d.max) : "0"}</b><i style="height:${Math.round(70 * (d.max || 0) / fmax)}%"></i>${esc(braDay(d.date, { weekday: "short" }))}</div>`).join("")}</div></div>` : "",
+    M && M.rows.length ? `<div class="wide"><h3>Météo prévue par le prévisionniste</h3><div class="tablewrap"><table><thead><tr><th></th><th>Vent ${M.alt1 ?? ""} m</th><th>Vent ${M.alt2 ?? ""} m</th><th>Iso 0°</th><th>Pluie/neige</th></tr></thead><tbody>${M.rows.map(e => `<tr><td>${esc(braDay(e.date, { weekday: "short" }))} ${e.date ? e.date.slice(11, 13) + " h" : ""}</td><td>${esc(e.dd1 || "")} ${e.ff1 ?? "—"}</td><td>${esc(e.dd2 || "")} ${e.ff2 ?? "—"}</td><td>${e.iso0 != null && e.iso0 >= 0 ? e.iso0 + " m" : "—"}</td><td>${e.pn != null && e.pn >= 0 ? e.pn + " m" : "—"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-top:4px">Vent en km/h.${M.txt ? " " + esc(M.txt) : ""}</p></div>` : "",
+    B.hist.length ? `<div><h3>Risque maximal des 7 derniers jours</h3><div class="bra-hist">${B.hist.map(h => `<div>${braChip(h.max)}${esc(braDay(h.date, { weekday: "short", day: "numeric" }))}</div>`).join("")}</div></div>` : ""].join("");
+  const vd = parisDate(B.valid), old = vd && vd.getTime() < Date.now();
+  return `<div class="bra-grid"><div class="bra-main">
+      <div class="bra-top"><span class="bra-lvl bra-l${B.max}">${B.max}</span><div class="t"><b>Risque ${BRA_RISK[B.max].toLowerCase()}</b><span>niveau maximal sur le massif (échelle de 1 à 5)</span></div></div>
+      <div class="bra-split">${split}</div>
+      ${B.comment ? `<p class="note">${esc(B.comment)}</p>` : ""}
+      <div class="bra-rose">${braRose(B.aspects)}<p><b>Pentes les plus dangereuses :</b> ${aspFr.length ? aspFr.join(", ") : "non précisées"}${B.aspTxt ? `<br><span class="sub">${esc(B.aspTxt)}</span>` : ""}</p></div>
+      ${B.j2 ? `<div class="bra-split"><div><span class="sub">Tendance ${esc(braDay(B.j2date, { weekday: "long", day: "numeric" }))}</span> ${lvl(B.j2)}</div>${B.j2txt ? `<p class="note">${esc(B.j2txt)}</p>` : ""}</div>` : ""}
+    </div><div class="bra-txt">${txt}</div></div>
+    ${data ? `<div class="bra-data">${data}</div>` : ""}
+    ${old ? `<p class="msg err">Ce bulletin n'est plus valable (validité terminée le ${esc(braWhen(B.valid))}). En saison, un nouveau bulletin est publié chaque jour vers 16 h.</p>` : ""}
+    <div class="bra-foot"><span class="sub">Bulletin du ${esc(braWhen(B.date))}${B.amend ? " (rectificatif)" : ""} · valable jusqu'au ${esc(braWhen(B.valid))}</span>
+      <button type="button" class="soft sm" id="braPdf">Bulletin officiel (PDF)</button><a href="${braPage(m)}" target="_blank" rel="noopener">Sur meteofrance.com ↗</a></div>
+    <p class="note">Source : Météo-France, bulletin d'estimation du risque d'avalanche (non modifié). Le bulletin décrit le massif dans son ensemble, au-dessus de la limite de l'enneigement : il ne dit pas si une pente donnée est sûre.</p>`;
+}
+async function renderBra(force) {
+  const body = $("braBody"), lat = +$("lat").value, lon = +$("lon").value;
+  if (!isFinite(lat) || !isFinite(lon)) return;
+  const m = massifAt(lat, lon); BRA.m = m && !m.far ? m : null; BRA.b = null; BRA.for = `${lat},${lon}`;
+  $("braWhen").textContent = "";
+  if (!m || m.far) { $("bra-h").textContent = "Hors des massifs couverts";
+    body.innerHTML = `<p class="note">Les bulletins d'avalanche de Météo-France couvrent les Alpes, les Pyrénées et la Corse.${m ? ` Massif le plus proche : <b>${esc(m.name)}</b>, à ${Math.round(m.d)} km.` : ""} Pour les autres massifs (Jura, Vosges, Massif central), consultez <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">Météo-France montagne ↗</a>.</p>`;
+    rdMassif(); return; }
+  $("bra-h").textContent = `${m.name} (${m.mtn})`;
+  rdMassif();
+  if (m.d > 0) body.innerHTML = `<p class="note">Le lieu est juste en dehors des massifs ; bulletin du plus proche, à ${Math.round(m.d)} km.</p>`;
+  const near = m.d > 0 ? body.innerHTML : "";
+  if (!VIG.key) { body.innerHTML = near + `<p class="note">Ajoutez votre clé API Météo-France (gratuite) dans <button type="button" class="soft sm" data-open-rules>Paramètres</button>, avec l'abonnement à l'API des bulletins d'avalanche (« DonneesPubliquesBRA »), pour afficher ici le bulletin du massif. En attendant : <a href="${braPage(m)}" target="_blank" rel="noopener">bulletin du massif ${esc(m.name)} sur meteofrance.com ↗</a>.</p>`; return; }
+  if (!body.querySelector(".bra-grid")) body.innerHTML = near + `<p class="note">Chargement du bulletin…</p>`;
+  try {
+    const B = await braGet(m.id, force);
+    if (BRA.for !== `${lat},${lon}`) return;
+    if (B.none) { body.innerHTML = near + `<p class="note">Pas de bulletin en cours pour ce massif${B.msg ? ` (${esc(B.msg)})` : ""}. Les bulletins sont publiés de décembre à avril environ, selon l'enneigement. <a href="${braPage(m)}" target="_blank" rel="noopener">Météo-France ↗</a></p>`; return; }
+    BRA.b = B; body.innerHTML = near + braHtml(B, m);
+    $("braWhen").textContent = B.date ? `Émis le ${braDay(B.date, { weekday: "long", day: "numeric", month: "long" })}` : "";
+    if (BRA.pt) rdPointHtml();
+  } catch (e) {
+    console.warn(e); const msg = String(e.message || "");
+    body.innerHTML = near + `<p class="note">${/401|403|500|900\d\d\d|invalid|credential|authentication/i.test(msg) ? `Clé API refusée par Météo-France : ${esc(mfWhy(msg, "bra") || "vérifiez que votre clé est abonnée à l'API des bulletins d'avalanche (« DonneesPubliquesBRA »)")}. <span class="sub">(${esc(msg)})</span>` : `Bulletin indisponible (${esc(msg)}).`} <a href="${braPage(m)}" target="_blank" rel="noopener">Bulletin sur meteofrance.com ↗</a></p>`;
+  }
+}
+// PDF officiel : demandé avec la clé (en-tête), puis ouvert dans un nouvel onglet
+document.addEventListener("click", async e => { const b = e.target.closest("#braPdf"); if (!b || !BRA.m) return;
+  const w = window.open("", "_blank"); b.disabled = true; b.textContent = "Chargement…";
+  try { const r = await fetch(`${BRA_API}/massif/BRA?id-massif=${BRA.m.id}&format=pdf`, { headers: { apikey: VIG.key, accept: "application/pdf" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const u = URL.createObjectURL(await r.blob()); if (w) w.location.href = u; else location.href = u; setTimeout(() => URL.revokeObjectURL(u), 120e3); b.textContent = "Bulletin officiel (PDF)"; }
+  catch (err) { if (w) w.close(); b.textContent = "PDF indisponible"; console.warn(err); }
+  finally { b.disabled = false; } });
+
+// Carte des pentes : fond Plan IGN, couche « pentes > 30° » de l'IGN, contour du massif, pente d'un point touché
+const geopf = (layer, tms, fmt = "image/png") => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=${tms}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=${fmt}`;
+function initRdMap() {
+  if (BRA.map) return true;
+  if (!window.L) { $("rdMap").textContent = "Carte indisponible (bibliothèque non chargée)."; return false; }
+  const lat = +$("lat").value || 45.5, lon = +$("lon").value || 6.5;
+  BRA.map = L.map("rdMap", { scrollWheelZoom: true }).setView([lat, lon], 13);
+  const ign = L.tileLayer(geopf("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19"), { maxZoom: 18, attribution: "© IGN Plan" });
+  const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, subdomains: "abc", attribution: "© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)" });
+  const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "© Esri" });
+  BRA.slope = L.tileLayer(geopf("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "PM_0_16"), { maxNativeZoom: 16, maxZoom: 18, opacity: 0.65, attribution: "Pentes © IGN" });
+  BRA.outline = L.layerGroup();
+  ign.addTo(BRA.map); BRA.slope.addTo(BRA.map); BRA.outline.addTo(BRA.map);
+  L.control.layers({ "Plan IGN": ign, "Topographique": topo, "Satellite": sat }, { "Pentes de plus de 30° (IGN)": BRA.slope, "Contour du massif": BRA.outline }).addTo(BRA.map);
+  const lg = L.control({ position: "bottomright" }); lg.onAdd = () => { const d = L.DomUtil.create("div", "thleg slleg"); L.DomEvent.disableClickPropagation(d); const s = RULES.rando.steep;
+    d.innerHTML = `<b>Pente</b><div class="thl-row">${s.map((v, k) => `<span><i class="sw" style="background:var(--sl${k + 1})"></i>${k < s.length - 1 ? `${v}–${s[k + 1]}°` : `≥ ${v}°`}</span>`).join("")}</div>`; return d; }; lg.addTo(BRA.map);
+  BRA.map.on("click", e => rdClick(e.latlng.lat, e.latlng.lng));
+  return true;
+}
+function rdMassif() {
+  if (!BRA.map) return; BRA.outline.clearLayers();
+  if (BRA.m) L.polygon(BRA.m.rings.map(r => r.map(([x, y]) => [y, x])), { color: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(), weight: 2, dashArray: "6 5", fill: false, interactive: false }).addTo(BRA.outline);
+}
+function rdShow() {
+  if (!initRdMap()) return; BRA.map.invalidateSize();
+  const lat = +$("lat").value, lon = +$("lon").value, k = `${lat},${lon}`;
+  if (BRA.mapFor !== k && isFinite(lat) && isFinite(lon)) { BRA.mapFor = k; BRA.map.setView([lat, lon], 13);
+    if (BRA.mk) BRA.mk.remove(); BRA.mk = L.circleMarker([lat, lon], { radius: 6, color: getComputedStyle(document.documentElement).getPropertyValue("--hi").trim(), weight: 3, fillOpacity: 0, interactive: false }).addTo(BRA.map); }
+  rdMassif();
+}
+// Pente et exposition d'un point : relief IGN, 9 points espacés de RULES.rando.grid m (méthode de Horn)
+async function rdTerrain(lat, lon) {
+  const d = RULES.rando.grid, dl = d / 111200, dg = d / (111200 * Math.cos(lat * Math.PI / 180)), lats = [], lons = [];
+  for (const r of [1, 0, -1]) for (const q of [-1, 0, 1]) { lats.push((lat + r * dl).toFixed(6)); lons.push((lon + q * dg).toFixed(6)); }
+  const res = await getJSON(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${lons.join("|")}&lat=${lats.join("|")}&resource=ign_rge_alti_wld&zonly=true`, 15000);
+  const g = (res.elevations || []).map(Number); if (g.length < 9 || g.some(v => !isFinite(v) || v < -1000)) throw new Error("point hors de la couverture IGN");
+  const [a, b, c, dd, e, f, gg, h, i] = g, dzx = ((c + 2 * f + i) - (a + 2 * dd + gg)) / (8 * d), dzy = ((a + 2 * b + c) - (gg + 2 * h + i)) / (8 * d);
+  return { z: e, slope: Math.atan(Math.hypot(dzx, dzy)) * 180 / Math.PI, aspect: ((Math.atan2(-dzx, -dzy) * 180 / Math.PI) + 360) % 360 };
+}
+async function rdClick(lat, lon) {
+  BRA.pt = { lat, lon, busy: true }; rdPointHtml();
+  if (BRA.ptMk) BRA.ptMk.remove(); BRA.ptMk = L.circleMarker([lat, lon], { radius: 7, color: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(), weight: 3, fillColor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(), fillOpacity: 0.9, interactive: false }).addTo(BRA.map);
+  try { const t = await rdTerrain(lat, lon); if (BRA.pt.lat !== lat || BRA.pt.lon !== lon) return; BRA.pt = { lat, lon, ...t }; }
+  catch (e) { BRA.pt = { lat, lon, err: e.message }; }
+  rdPointHtml();
+}
+function rdPointHtml() {
+  const P = BRA.pt, el = $("rdPoint"); if (!P) return;
+  if (P.busy) { el.innerHTML = `<p class="note">Mesure de la pente…</p>`; return; }
+  if (P.err) { el.innerHTML = `<p class="note">Pente indisponible : ${esc(P.err)}.</p>`; return; }
+  const s = RULES.rando.steep, k = s.reduce((n, v, j) => P.slope >= v ? j + 1 : n, 0), m = massifAt(P.lat, P.lon), inM = BRA.m && m && !m.far && m.id === BRA.m.id;
+  const asp = BRA_ASP[Math.round(P.aspect / 45) % 8], aspFr = BRA_ASPFR[BRA_ASP.indexOf(asp)], R = inM ? braRiskAt(BRA.b, P.z) : null;
+  const rows = [["Altitude", `${Math.round(P.z)} m`], ["Pente", `${Math.round(P.slope)}° <span class="sl-chip${k ? " sl-" + k : ""}">${k ? (k < s.length ? `${s[k - 1]}–${s[k]}°` : `≥ ${s[k - 1]}°`) : `< ${s[0]}°`}</span>`],
+    ["Exposition", P.slope < 3 ? "replat" : `${aspFr} (${Math.round(P.aspect)}°)`]];
+  el.innerHTML = `<h3>Point touché</h3><dl class="kv">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+    ${R ? `<div class="bra-split"><div><span class="sub">Bulletin, ${esc(R.band)}</span> ${braChip(R.r)} <b>${BRA_RISK[R.r]}</b>${R.e ? ` <span class="sub">puis</span> ${braChip(R.e)}` : ""}</div>
+      ${P.slope >= 3 ? `<p class="note">${BRA.b.aspects.includes(asp) ? `<b>Exposition ${aspFr} : citée parmi les pentes les plus dangereuses.</b>` : `Exposition ${aspFr} : non citée parmi les plus dangereuses (le danger n'y est pas nul).`}</p>` : ""}</div>`
+    : `<p class="note">${!m || m.far ? "Point hors des massifs couverts par les bulletins d'avalanche." : !inM ? `Point dans le massif ${esc(m.name)} : choisissez ce lieu pour afficher son bulletin.` : VIG.key ? "Bulletin non disponible pour le moment." : "Ajoutez une clé Météo-France pour comparer avec le bulletin."}</p>`}
+    <p class="note">Pente moyenne sur ${2 * RULES.rando.grid} m autour du point (relief IGN) : une pente plus raide peut se trouver juste à côté ; fiez-vous aussi aux couleurs de la carte.</p>`;
+}
 
 // ---------- Démarrage ----------
 const saved = store.get();

@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, ".."), OUT = path.join(__dirname, "out"), CACH
 fs.mkdirSync(OUT, { recursive: true });
 
 // Copie de l'application avec un accès de test aux fonctions internes (le fichier publié n'est pas modifié)
-const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH", "soarSpot", "camsHtml", "camFiche", "WC"];
+const EXPOSE = ["scoreSpot", "analyzeSpot", "mergeSites", "parseIGC", "SP", "RULES", "kk7Key", "openFiche", "datasetOf", "thClass", "TH", "soarSpot", "camsHtml", "camFiche", "WC", "massifAt", "braParse", "braRiskAt", "renderBra", "rdClick", "BRA"];
 function buildApp() {
   let s = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const end = s.lastIndexOf("})();", s.lastIndexOf("</script>"));
@@ -64,7 +64,7 @@ async function search(page) {
   for (const [scheme, width] of [["light", 1280], ["dark", 1280], ["light", 400]]) {
     await test(`chargement sans erreur (${scheme}, ${width} px)`, async () => {
       const { ctx, page, errors } = await openPage(browser, url, { scheme, width, leaflet });
-      for (const tab of ["#situation", "#voler"]) { await page.evaluate(h => { location.hash = h; }, tab); await page.waitForTimeout(300); }
+      for (const tab of ["#situation", "#voler", "#rando"]) { await page.evaluate(h => { location.hash = h; }, tab); await page.waitForTimeout(300); }
       if (width <= 400) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert(over <= 1, `défilement horizontal de ${over} px`); }
       assert(!errors.length, "erreurs : " + errors.join(" | "));
       await ctx.close();
@@ -275,6 +275,54 @@ async function search(page) {
     await o.ctx.close();
   });
 
+  await test("ski de rando : massif du lieu, lecture du bulletin d'avalanche (exemple officiel)", async () => {
+    const xml = fs.readFileSync(path.join(__dirname, "fixtures", "bra-exemple.xml"), "utf8");
+    const o = await page.evaluate(x => { const { massifAt, braParse, braRiskAt } = window.__T, B = braParse(x), m = (a, b) => { const r = massifAt(a, b); return [r.id, r.far]; };
+      return { bis: m(45.72, 6.50), cham: m(45.92, 6.87), lyon: m(45.76, 4.84), fr: m(42.50, 2.04),
+        B: { r1: B.r1, r2: B.r2, e2: B.e2, alt: B.alt, max: B.max, asp: B.aspects.join(","), snow: B.snow.levels.length, limN: B.snow.limN, fresh: B.fresh.days.length, met: B.meteo.rows.length, hist: B.hist.length, j2: B.j2, stab: !!B.stab, qual: !!B.qual },
+        hi: braRiskAt(B, 2500).r, lo: braRiskAt(B, 1800).r, none: braParse("<message>Pas de bulletin</message>").none }; }, xml);
+    assert(o.bis[0] === 5 && !o.bis[1] && o.cham[0] === 3 && o.lyon[1] === true && o.fr[0] === 73, "massifs : " + JSON.stringify(o));
+    assert(JSON.stringify(o.B) === JSON.stringify({ r1: 2, r2: 3, e2: 2, alt: 2100, max: 3, asp: "NE,S,NW", snow: 3, limN: 1600, fresh: 6, met: 4, hist: 1, j2: 2, stab: true, qual: true }), "bulletin lu : " + JSON.stringify(o.B));
+    assert(o.hi === 3 && o.lo === 2 && o.none === true, "risque selon l'altitude / hors saison : " + JSON.stringify(o));
+  });
+
+  await test("ski de rando : onglet, bulletin avec clé, carte des pentes, point touché, sans clé, hors saison, hors massif", async () => {
+    const o = await openPage(browser, url, { leaflet, hash: "#situation" });
+    const at = async (la, lo) => { await o.page.evaluate(([a, b]) => { document.getElementById("lat").value = a; document.getElementById("lon").value = b; }, [la, lo]); };
+    await at("45.72", "6.50"); await o.page.click("#tab-rando"); await o.page.waitForTimeout(400);
+    const nk = await o.page.evaluate(() => ({ h: document.getElementById("bra-h").textContent, link: [...document.querySelectorAll("#braBody a")].map(a => a.href) }));
+    assert(/Beaufortain/.test(nk.h) && nk.link.includes("https://meteofrance.com/meteo-montagne/beaufortain"), "sans clé : " + JSON.stringify(nk));
+    assert(o.calls.wmts.includes("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN") && o.calls.wmts.includes("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"), "tuiles IGN : " + [...new Set(o.calls.wmts)].join(","));
+    assert(!o.calls.bra.length, "aucune requête de bulletin sans clé");
+    await o.page.evaluate(() => { localStorage.setItem("emagramme-mf-key", "cle-de-test"); }); await o.page.reload(); await o.page.waitForTimeout(500);
+    await at("45.72", "6.50"); await o.page.evaluate(() => window.__T.renderBra());
+    await o.page.waitForSelector("#braBody .bra-grid", { timeout: 10000 });
+    const b = await o.page.evaluate(() => ({ max: document.querySelector(".bra-top .bra-lvl").textContent, split: document.querySelector(".bra-split").textContent.replace(/\s+/g, " "),
+      bad: document.querySelectorAll('.bra-rose path[fill="var(--sc-bad)"]').length, tables: document.querySelectorAll(".bra-data table").length, fs: document.querySelectorAll(".bra-fs > div").length,
+      old: !!document.querySelector("#braBody .msg.err"), active: document.getElementById("tab-rando").getAttribute("aria-selected") }));
+    assert(b.active === "true" && b.max === "3" && /Au-dessus de 2100 m 3 Marqué puis 2/.test(b.split) && b.bad === 3 && b.tables === 2 && b.fs === 6 && !b.old, "bulletin affiché : " + JSON.stringify(b));
+    assert(o.calls.bra.includes("5:xml"), "requête du bulletin du Beaufortain : " + o.calls.bra.join(","));
+    await o.page.evaluate(() => window.__T.rdClick(45.72, 6.50));
+    await o.page.waitForSelector("#rdPoint dl");
+    const pt = await o.page.evaluate(() => document.getElementById("rdPoint").textContent.replace(/\s+/g, " "));
+    assert(/Altitude ?2612 m/.test(pt) && /Pente ?27°/.test(pt) && /Exposition ?S \(180°\)/.test(pt) && /au-dessus de 2100 m 3 Marqué/.test(pt) && /citée parmi les pentes les plus dangereuses/.test(pt), "point touché : " + pt);
+    await o.page.locator("#bra").screenshot({ path: path.join(OUT, "rando-bulletin.png") });
+    await o.page.locator("#rdCarte").screenshot({ path: path.join(OUT, "rando-carte.png") });
+    await o.page.click("#braPdf"); await o.page.waitForTimeout(400);
+    assert(o.calls.bra.includes("5:pdf"), "PDF demandé avec la clé : " + o.calls.bra.join(","));
+    await at("45.62", "6.06"); await o.page.evaluate(() => window.__T.renderBra()); await o.page.waitForTimeout(300);
+    const hs = await o.page.evaluate(() => document.getElementById("braBody").textContent);
+    assert(/Pas de bulletin en cours/.test(hs) && /Bauges/.test(await o.page.textContent("#bra-h")), "hors saison : " + hs);
+    await at("45.76", "4.84"); await o.page.evaluate(() => window.__T.renderBra()); await o.page.waitForTimeout(200);
+    assert(/Hors des massifs/.test(await o.page.textContent("#bra-h")), "hors massif");
+    await at("45.72", "6.50"); await o.page.evaluate(() => window.__T.renderBra()); await o.page.waitForSelector("#braBody .bra-grid");
+    await o.page.setViewportSize({ width: 400, height: 800 }); await o.page.waitForTimeout(300);
+    const over = await o.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(over <= 1, `défilement horizontal de ${over} px à 400 px`);
+    await o.page.locator("#bra").screenshot({ path: path.join(OUT, "rando-bulletin-400.png") });
+    assert(!o.errors.length, o.errors.join(" | "));
+    await o.ctx.close();
+  });
   await test("aucune erreur JavaScript pendant le parcours", async () => { assert(!errors.length, errors.join(" | ")); });
   await ctx.close();
 
